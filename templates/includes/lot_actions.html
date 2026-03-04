@@ -1,0 +1,52 @@
+<!-- લોટ એક્શન બટન્સ ટેમ્પલેટ -->
+<div class="btn-group btn-group-sm" role="group">
+    <!-- જુઓ બટન - હંમેશા બતાવો -->
+    <a href="{% url 'enam:lot_detail' lot.lot_id %}"
+       class="btn btn-outline-primary"
+       title="લોટની વિગતો જુઓ"
+       data-bs-toggle="tooltip">
+        <i class="fas fa-eye"></i>
+    </a>
+
+    <!-- બિડિંગ બંધ કરો બટન - ફક્ત સક્રિય લોટ માટે અને ખેડૂત પોતે -->
+    {% if lot.status == 'verified' and request.user == lot.farmer %}
+        <a href="{% url 'enam:close_bidding' lot.lot_id %}"
+           class="btn btn-outline-success"
+           title="બિડિંગ બંધ કરો"
+           onclick="return confirm('શું તમે ખરેખર બિડિંગ બંધ કરવા માંગો છો?')"
+           data-bs-toggle="tooltip">
+            <i class="fas fa-gavel"></i>
+        </a>
+    {% endif %}
+
+    <!-- QR કોડ બટન - જો QR કોડ હોય તો -->
+    {% if lot.qr_code %}
+        <a href="{{ lot.qr_code.url }}"
+           target="_blank"
+           class="btn btn-outline-info"
+           title="QR કોડ જુઓ"
+           data-bs-toggle="tooltip">
+            <i class="fas fa-qrcode"></i>
+        </a>
+    {% endif %}
+
+    <!-- એડિટ બટન - ફક્ત પેન્ડિંગ લોટ માટે (જો તમે ઈચ્છો તો) -->
+    {% if lot.status == 'pending' and request.user == lot.farmer %}
+        <a href="{% url 'enam:edit_lot' lot.lot_id %}"
+           class="btn btn-outline-warning"
+           title="લોટ એડિટ કરો"
+           data-bs-toggle="tooltip">
+            <i class="fas fa-edit"></i>
+        </a>
+    {% endif %}
+
+    <!-- ટ્રાન્ઝેક્શન બટન - જો લોટ વેચાયેલ હોય અને ટ્રાન્ઝેક્શન હોય તો -->
+    {% if lot.status == 'sold' and lot.transaction %}
+        <a href="{% url 'enam:transaction_detail' lot.transaction.id %}"
+           class="btn btn-outline-success"
+           title="ટ્રાન્ઝેક્શન વિગતો"
+           data-bs-toggle="tooltip">
+            <i class="fas fa-file-invoice"></i>
+        </a>
+    {% endif %}
+</div>
