@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}મારા લોટ - કિસાનમિત્ર{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- હેડર અને આંકડા -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2 class="text-success mb-3">
+                <i class="fas fa-tractor me-2"></i>મારા લોટ
+            </h2>
+        </div>
+
+        <!-- આંકડાના કાર્ડ્સ -->
+        <div class="col-md-3 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">કુલ લોટ</h5>
+                    <h2>{{ stats.total_lots|default:"0" }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">સક્રિય લોટ</h5>
+                    <h2>{{ stats.active_lots|default:"0" }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">વેચાયેલા લોટ</h5>
+                    <h2>{{ stats.sold_lots|default:"0" }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">કુલ જથ્થો (ક્વિન્ટલ)</h5>
+                    <h2>{{ stats.total_quantity|default:"0"|floatformat:2 }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ફિલ્ટર અને નવો લોટ બટન -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="btn-group" role="group">
+                <a href="?status=all" class="btn btn-outline-success {% if status == 'all' or not status %}active{% endif %}">
+                    બધા
+                </a>
+                <a href="?status=pending" class="btn btn-outline-warning {% if status == 'pending' %}active{% endif %}">
+                    પેન્ડિંગ
+                </a>
+                <a href="?status=verified" class="btn btn-outline-primary {% if status == 'verified' %}active{% endif %}">
+                    સક્રિય
+                </a>
+                <a href="?status=sold" class="btn btn-outline-success {% if status == 'sold' %}active{% endif %}">
+                    વેચાયેલા
+                </a>
+                <a href="?status=expired" class="btn btn-outline-secondary {% if status == 'expired' %}active{% endif %}">
+                    એક્સપાયર
+                </a>
+            </div>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'enam:create_lot' %}" class="btn btn-success">
+                <i class="fas fa-plus-circle me-2"></i>નવો લોટ બનાવો
+            </a>
+        </div>
+    </div>
+
+    <!-- લોટની યાદી -->
+    <div class="row">
+        <div class="col-12">
+            {% if lots %}
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped">
+                        <thead class="table-success">
+                            <tr>
+                                <th>લોટ ID</th>
+                                <th>પાક</th>
+                                <th>જથ્થો</th>
+                                <th>બેઝ પ્રાઇસ</th>
+                                <th>સૌથી વધુ બિડ</th>
+                                <th>કુલ બિડ</th>
+                                <th>સ્ટેટસ</th>
+                                <th>તારીખ</th>
+                                <th>એક્શન</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for lot in lots %}
+                            <tr>
+                                <td>
+                                    <strong>{{ lot.lot_id }}</strong>
+                                </td>
+                                <td>{{ lot.commodity.name }}</td>
+                                <td>{{ lot.quantity }} {{ lot.unit }}</td>
+                                <td>₹{{ lot.base_price|floatformat:2 }}</td>
+                                <td>
+                                    {% if lot.get_current_highest_bid %}
+                                        <span class="text-success fw-bold">
+                                            ₹{{ lot.get_current_highest_bid|floatformat:2 }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">
+                                        {{ lot.get_total_bids }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if lot.status == 'pending' %}
+                                        <span class="badge bg-warning">પેન્ડિંગ</span>
+                                    {% elif lot.status == 'verified' %}
+                                        <span class="badge bg-success">સક્રિય</span>
+                                    {% elif lot.status == 'sold' %}
+                                        <span class="badge bg-primary">વેચાયેલ</span>
+                                    {% elif lot.status == 'expired' %}
+                                        <span class="badge bg-secondary">એક્સપાયર</span>
+                                    {% elif lot.status == 'rejected' %}
+                                        <span class="badge bg-danger">રિજેક્ટ</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ lot.created_at|date:"d/m/Y" }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'enam:lot_detail' lot.lot_id %}"
+                                           class="btn btn-outline-primary"
+                                           title="જુઓ">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+
+                                        {% if lot.status == 'verified' %}
+                                            <a href="{% url 'enam:close_bidding' lot.lot_id %}"
+                                               class="btn btn-outline-success"
+                                               title="બિડિંગ બંધ કરો"
+                                               onclick="return confirm('શું તમે ખરેખર બિડિંગ બંધ કરવા માંગો છો?')">
+                                                <i class="fas fa-gavel"></i>
+                                            </a>
+                                        {% endif %}
+
+                                        {% if lot.qr_code %}
+                                            <a href="{{ lot.qr_code.url }}"
+                                               target="_blank"
+                                               class="btn btn-outline-info"
+                                               title="QR કોડ">
+                                                <i class="fas fa-qrcode"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- પેજિનેશન -->
+                {% if lots.has_other_pages %}
+                <nav aria-label="પેજિનેશન" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if lots.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ lots.previous_page_number }}&status={{ status }}">પાછળ</a>
+                            </li>
+                        {% endif %}
+
+                        {% for i in lots.paginator.page_range %}
+                            <li class="page-item {% if lots.number == i %}active{% endif %}">
+                                <a class="page-link" href="?page={{ i }}&status={{ status }}">{{ i }}</a>
+                            </li>
+                        {% endfor %}
+
+                        {% if lots.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ lots.next_page_number }}&status={{ status }}">આગળ</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+            {% else %}
+                <!-- કોઈ લોટ ન હોય તો -->
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-box-open fa-5x text-muted"></i>
+                    </div>
+                    <h4 class="text-muted mb-3">તમારો હજી સુધી કોઈ લોટ નથી</h4>
+                    <p class="mb-4">તમારો માલ વેચવા માટે પહેલો લોટ બનાવો</p>
+                    <a href="{% url 'enam:create_lot' %}" class="btn btn-success btn-lg">
+                        <i class="fas fa-plus-circle me-2"></i>નવો લોટ બનાવો
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- મદદરૂપ માહિતી -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title text-success">
+                        <i class="fas fa-info-circle me-2"></i>મહત્વની માહિતી
+                    </h5>
+                    <ul class="mb-0">
+                        <li>નવો લોટ બનાવ્યા પછી એડમિન દ્વારા વેરિફાઇ કરવામાં આવશે.</li>
+                        <li>વેરિફાઇ થયા પછી જ લોટ જાહેર થશે અને ખરીદદારો બિડ કરી શકશે.</li>
+                        <li>લોટ 7 દિવસ માટે સક્રિય રહેશે, પછી એક્સપાયર થઈ જશે.</li>
+                        <li>સૌથી વધુ બિડ આપનાર ખરીદદારને માલ વેચાશે.</li>
+                        <li>વેચાણ પછી પૈસા તમારા બેંક ખાતામાં જમા થશે.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table th {
+        background-color: #f8f9fa;
+    }
+    .badge {
+        font-size: 0.9em;
+        padding: 5px 10px;
+    }
+    .btn-group .btn {
+        margin-right: 2px;
+    }
+    .table-responsive {
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .pagination .page-link {
+        color: #28a745;
+    }
+    .pagination .active .page-link {
+        background-color: #28a745;
+        border-color: #28a745;
+        color: white;
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    // ટેબલ સોર્ટિંગ
+    document.querySelectorAll('th[data-sort]').forEach(header => {
+        header.addEventListener('click', () => {
+            const table = header.closest('table');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const index = Array.from(header.parentNode.children).indexOf(header);
+            const order = header.dataset.order === 'asc' ? 'desc' : 'asc';
+
+            rows.sort((a, b) => {
+                const aVal = a.children[index].innerText;
+                const bVal = b.children[index].innerText;
+
+                if (order === 'asc') {
+                    return aVal.localeCompare(bVal, undefined, {numeric: true});
+                } else {
+                    return bVal.localeCompare(aVal, undefined, {numeric: true});
+                }
+            });
+
+            rows.forEach(row => tbody.appendChild(row));
+            header.dataset.order = order;
+
+            // અપડેટ ઈન્ડિકેટર
+            document.querySelectorAll('th i.fa-sort').forEach(i => i.remove());
+            const icon = document.createElement('i');
+            icon.className = `fas fa-sort-${order === 'asc' ? 'up' : 'down'} ms-1`;
+            header.appendChild(icon);
+        });
+    });
+
+    // લોટ ID કોપી કરો
+    function copyLotId(lotId) {
+        navigator.clipboard.writeText(lotId).then(() => {
+            alert('લોટ ID કોપી થઈ ગયો: ' + lotId);
+        });
+    }
+</script>
+{% endblock %}
+{% endblock %} 

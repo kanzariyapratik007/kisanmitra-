@@ -1,0 +1,373 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}લોટ વિગત - {{ lot.lot_id }} - કિસાનમિત્ર{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <!-- બેક બટન -->
+        <div class="col-12 mb-3">
+            <a href="javascript:history.back()" class="btn btn-outline-success">
+                <i class="fas fa-arrow-left me-2"></i>પાછળ જાઓ
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- મુખ્ય લોટ માહિતી -->
+        <div class="col-md-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">
+                            <i class="fas fa-tag me-2"></i>લોટ #{{ lot.lot_id }}
+                        </h4>
+                        <span class="badge bg-light text-success fs-6">
+                            {% if lot.status == 'pending' %}
+                                પેન્ડિંગ
+                            {% elif lot.status == 'verified' %}
+                                સક્રિય
+                            {% elif lot.status == 'sold' %}
+                                વેચાયેલ
+                            {% elif lot.status == 'expired' %}
+                                એક્સપાયર
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <!-- ખેડૂત માહિતી -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-success border-bottom pb-2">
+                                <i class="fas fa-user me-2"></i>ખેડૂત માહિતી
+                            </h5>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>નામ:</strong> {{ lot.farmer_name }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>ગામ:</strong> {{ lot.farmer_village|default:"--" }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>ફોન:</strong> {{ lot.farmer_phone|default:"--" }}</p>
+                        </div>
+                    </div>
+
+                    <!-- પાક માહિતી -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-success border-bottom pb-2">
+                                <i class="fas fa-seedling me-2"></i>પાક માહિતી
+                            </h5>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>પાક:</strong> {{ lot.commodity.name }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>જાત:</strong> {{ lot.variety.name|default:"--" }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>જથ્થો:</strong> {{ lot.quantity }} {{ lot.unit }}</p>
+                        </div>
+                    </div>
+
+                    <!-- ગુણવત્તા માહિતી -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-success border-bottom pb-2">
+                                <i class="fas fa-chart-line me-2"></i>ગુણવત્તા માહિતી
+                            </h5>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>ભેજ:</strong> {{ lot.moisture|default:"--" }}%</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>વિદેશી પદાર્થ:</strong> {{ lot.foreign_matter|default:"--" }}%</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>બગડેલા દાણા:</strong> {{ lot.damaged_grains|default:"--" }}%</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><strong>ઘાત લાગેલા દાણા:</strong> {{ lot.weevilled_grains|default:"--" }}%</p>
+                        </div>
+                        <div class="col-md-12">
+                            <p><strong>ગ્રેડ:</strong> {{ lot.grade|default:"--" }}</p>
+                        </div>
+                    </div>
+
+                    <!-- ભાવ માહિતી -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-success border-bottom pb-2">
+                                <i class="fas fa-rupee-sign me-2"></i>ભાવ માહિતી
+                            </h5>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>બેઝ પ્રાઇસ:</strong> ₹{{ lot.base_price|floatformat:2 }}/{{ lot.unit }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>અપેક્ષિત ભાવ:</strong>
+                                {% if lot.expected_price %}
+                                    ₹{{ lot.expected_price|floatformat:2 }}/{{ lot.unit }}
+                                {% else %}
+                                    --
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>રિઝર્વ પ્રાઇસ:</strong>
+                                {% if lot.reserve_price %}
+                                    ₹{{ lot.reserve_price|floatformat:2 }}/{{ lot.unit }}
+                                {% else %}
+                                    --
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- સ્થળ અને તારીખ -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <h5 class="text-success border-bottom pb-2">
+                                <i class="fas fa-map-marker-alt me-2"></i>સ્થળ અને સમય
+                            </h5>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>APMC મંડી:</strong> {{ lot.apmc.name }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>ડિલિવરી APMC:</strong> {{ lot.delivery_apmc.name|default:lot.apmc.name }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>લિસ્ટિંગ તારીખ:</strong> {{ lot.listing_date|date:"d/m/Y H:i" }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>સમાપ્તિ તારીખ:</strong> {{ lot.expiry_date|date:"d/m/Y H:i" }}</p>
+                        </div>
+                    </div>
+
+                    <!-- QR કોડ -->
+                    {% if lot.qr_code %}
+                    <div class="row">
+                        <div class="col-12 text-center">
+                            <h5 class="text-success border-bottom pb-2">
+                                <i class="fas fa-qrcode me-2"></i>QR કોડ
+                            </h5>
+                            <img src="{{ lot.qr_code.url }}" alt="QR Code" style="width: 150px; height: 150px;">
+                            <p class="mt-2">
+                                <a href="{{ lot.qr_code.url }}" download class="btn btn-sm btn-outline-success">
+                                    <i class="fas fa-download me-2"></i>ડાઉનલોડ કરો
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- સાઇડબાર - બિડ માહિતી અને બિડ ફોર્મ -->
+        <div class="col-md-4 mb-4">
+            <!-- બિડિંગ સ્ટેટસ -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-gavel me-2"></i>બિડિંગ માહિતી</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <h6 class="text-muted">સૌથી વધુ બિડ</h6>
+                        <h2 class="text-success">
+                            {% if highest_bid %}
+                                ₹{{ highest_bid.bid_amount|floatformat:2 }}
+                            {% else %}
+                                ₹{{ lot.base_price|floatformat:2 }}
+                            {% endif %}
+                        </h2>
+                    </div>
+
+                    <table class="table table-sm">
+                        <tr>
+                            <td>કુલ બિડ:</td>
+                            <td class="text-end"><strong>{{ lot.get_total_bids }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td>બેઝ પ્રાઇસ:</td>
+                            <td class="text-end">₹{{ lot.base_price|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td>બાકી સમય:</td>
+                            <td class="text-end">
+                                <span class="badge bg-warning" id="countdown">
+                                    {{ lot.expiry_date|timeuntil }}
+                                </span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- બિડ ફોર્મ (ફક્ત ખરીદદારો માટે) -->
+            {% if can_bid %}
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-gavel me-2"></i>તમારી બિડ મૂકો</h5>
+                </div>
+                <div class="card-body">
+                    {% if user_bid %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            તમે પહેલેથી ₹{{ user_bid.bid_amount|floatformat:2 }} ની બિડ મૂકી છે.
+                        </div>
+                    {% endif %}
+
+                    <form method="post" id="bidForm">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">તમારી બિડ (પ્રતિ ક્વિન્ટલ)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="number" name="bid_amount" class="form-control"
+                                       step="0.01" min="{{ lot.base_price }}"
+                                       value="{% if highest_bid %}{{ highest_bid.bid_amount|add:1 }}{% else %}{{ lot.base_price }}{% endif %}"
+                                       required>
+                            </div>
+                            <small class="text-muted">લઘુત્તમ બિડ: ₹{{ lot.base_price|floatformat:2 }}</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">જથ્થો (ક્વિન્ટલ)</label>
+                            <input type="number" name="quantity" class="form-control"
+                                   step="0.01" min="0.01" max="{{ lot.quantity }}"
+                                   value="{{ lot.quantity }}" required>
+                            <small class="text-muted">મહત્તમ જથ્થો: {{ lot.quantity }} ક્વિન્ટલ</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">કંપનીનું નામ (વૈકલ્પિક)</label>
+                            <input type="text" name="buyer_company" class="form-control"
+                                   value="{{ user.buyer_profile.company_name|default:'' }}">
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-gavel me-2"></i>બિડ મૂકો
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- બિડ ઇતિહાસ -->
+            {% if bids %}
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>બિડ ઇતિહાસ</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush" style="max-height: 300px; overflow-y: auto;">
+                        {% for bid in bids %}
+                        <div class="list-group-item {% if bid.is_winning %}list-group-item-success{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ bid.buyer_name }}</strong>
+                                    {% if bid.buyer_company %}
+                                        <br><small>{{ bid.buyer_company }}</small>
+                                    {% endif %}
+                                </div>
+                                <div class="text-end">
+                                    <span class="fw-bold text-success">₹{{ bid.bid_amount|floatformat:2 }}</span>
+                                    <br>
+                                    <small class="text-muted">{{ bid.created_at|timesince }} પહેલા</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .card-header {
+        background: linear-gradient(135deg, #1b5e20 0%, #4caf50 100%);
+    }
+    .table td {
+        padding: 0.5rem;
+    }
+    .list-group-item {
+        transition: background-color 0.3s;
+    }
+    .list-group-item:hover {
+        background-color: #f8f9fa;
+    }
+    #countdown {
+        font-size: 1rem;
+        padding: 5px 10px;
+    }
+</style>
+
+<script>
+    // કાઉન્ટડાઉન ટાઈમર
+    function updateCountdown() {
+        const expiryDate = new Date("{{ lot.expiry_date|date:'c' }}").getTime();
+        const now = new Date().getTime();
+        const distance = expiryDate - now;
+
+        if (distance < 0) {
+            document.getElementById('countdown').innerHTML = 'સમય સમાપ્ત';
+            document.getElementById('countdown').className = 'badge bg-danger';
+            return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        let timeString = '';
+        if (days > 0) timeString += days + ' દિવસ ';
+        if (hours > 0) timeString += hours + ' કલાક ';
+        if (minutes > 0) timeString += minutes + ' મિનિટ ';
+        timeString += seconds + ' સેકન્ડ';
+
+        document.getElementById('countdown').innerHTML = timeString;
+    }
+
+    // દર સેકન્ડે અપડેટ કરો
+    setInterval(updateCountdown, 1000);
+
+    // બિડ ફોર્મ વેલિડેશન
+    document.getElementById('bidForm')?.addEventListener('submit', function(e) {
+        const bidAmount = parseFloat(document.querySelector('input[name="bid_amount"]').value);
+        const quantity = parseFloat(document.querySelector('input[name="quantity"]').value);
+        const basePrice = parseFloat("{{ lot.base_price }}");
+        const maxQuantity = parseFloat("{{ lot.quantity }}");
+
+        if (bidAmount < basePrice) {
+            e.preventDefault();
+            alert('બિડ બેઝ પ્રાઇસથી ઓછી ન હોઈ શકે');
+            return;
+        }
+
+        if (quantity > maxQuantity) {
+            e.preventDefault();
+            alert('જથ્થો મહત્તમ જથ્થાથી વધુ ન હોઈ શકે');
+            return;
+        }
+
+        if (!confirm('શું તમે આ બિડ મૂકવાની પુષ્ટિ કરો છો?')) {
+            e.preventDefault();
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,400 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ખરીદદાર ડેશબોર્ડ - કિસાનમિત્ર{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- હેડર સેક્શન -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-success mb-3">
+                <i class="fas fa-tachometer-alt me-2"></i>ખરીદદાર ડેશબોર્ડ
+            </h1>
+            <p class="lead text-muted">તમારી બિડ અને ખરીદીનો હિસાબ જુઓ</p>
+        </div>
+    </div>
+
+    <!-- આંકડાકીય માહિતીના કાર્ડ્સ -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">કુલ બિડ</h6>
+                            <h2 class="mb-0">{{ stats.total_bids|default:"0" }}</h2>
+                        </div>
+                        <i class="fas fa-gavel fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">જીતેલી બિડ</h6>
+                            <h2 class="mb-0">{{ stats.winning_bids|default:"0" }}</h2>
+                        </div>
+                        <i class="fas fa-trophy fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-white-50">કુલ ખર્ચ</h6>
+                            <h2 class="mb-0">₹{{ stats.total_spent|default:"0"|floatformat:2 }}</h2>
+                        </div>
+                        <i class="fas fa-rupee-sign fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ટૅબ્સ મેનુ -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <ul class="nav nav-tabs" id="dashboardTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="all-bids-tab" data-bs-toggle="tab" data-bs-target="#all-bids" type="button" role="tab">
+                        <i class="fas fa-list me-2"></i>બધી બિડ
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="active-bids-tab" data-bs-toggle="tab" data-bs-target="#active-bids" type="button" role="tab">
+                        <i class="fas fa-hourglass-half me-2"></i>સક્રિય બિડ
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="won-bids-tab" data-bs-toggle="tab" data-bs-target="#won-bids" type="button" role="tab">
+                        <i class="fas fa-trophy me-2"></i>જીતેલી બિડ
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="transactions-tab" data-bs-toggle="tab" data-bs-target="#transactions" type="button" role="tab">
+                        <i class="fas fa-exchange-alt me-2"></i>ટ્રાન્ઝેક્શન
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ટૅબ્સ કન્ટેન્ટ -->
+    <div class="tab-content" id="dashboardTabsContent">
+        <!-- બધી બિડ ટૅબ -->
+        <div class="tab-pane fade show active" id="all-bids" role="tabpanel">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>તમારી બધી બિડ</h5>
+                </div>
+                <div class="card-body">
+                    {% if my_bids %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>લોટ ID</th>
+                                        <th>પાક</th>
+                                        <th>તમારી બિડ</th>
+                                        <th>જથ્થો</th>
+                                        <th>કુલ રકમ</th>
+                                        <th>સ્ટેટસ</th>
+                                        <th>તારીખ</th>
+                                        <th>એક્શન</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for bid in my_bids %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'enam:lot_detail' bid.lot.lot_id %}" class="text-success">
+                                                {{ bid.lot.lot_id }}
+                                            </a>
+                                        </td>
+                                        <td>{{ bid.lot.commodity.name }}</td>
+                                        <td class="fw-bold text-success">₹{{ bid.bid_amount|floatformat:2 }}</td>
+                                        <td>{{ bid.quantity }} {{ bid.lot.unit }}</td>
+                                        <td>₹{{ bid.bid_amount|floatformat:2 }} x {{ bid.quantity|floatformat:2 }} = <strong>₹{{ bid.get_total_amount|floatformat:2 }}</strong></td>
+                                        <td>
+                                            {% if bid.is_winning %}
+                                                <span class="badge bg-success">જીતેલી</span>
+                                            {% elif bid.lot.status == 'sold' %}
+                                                <span class="badge bg-secondary">હારેલી</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">પેન્ડિંગ</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ bid.created_at|date:"d/m/Y H:i" }}</td>
+                                        <td>
+                                            <a href="{% url 'enam:lot_detail' bid.lot.lot_id %}" class="btn btn-sm btn-outline-success">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-gavel fa-4x text-muted mb-3"></i>
+                            <h5 class="text-muted">તમે હજી સુધી કોઈ બિડ નથી કરી</h5>
+                            <a href="{% url 'enam:lot_list' %}" class="btn btn-success mt-2">
+                                <i class="fas fa-store me-2"></i>લોટ જુઓ
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- સક્રિય બિડ ટૅબ -->
+        <div class="tab-pane fade" id="active-bids" role="tabpanel">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-hourglass-half me-2"></i>સક્રિય બિડ</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for bid in my_bids %}
+                            {% if bid.lot.status == 'verified' %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card border-success">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between">
+                                            <h6 class="text-success">{{ bid.lot.lot_id }}</h6>
+                                            <span class="badge bg-warning">સક્રિય</span>
+                                        </div>
+                                        <p class="mb-1"><strong>પાક:</strong> {{ bid.lot.commodity.name }}</p>
+                                        <p class="mb-1"><strong>તમારી બિડ:</strong> ₹{{ bid.bid_amount|floatformat:2 }} (કુલ: ₹{{ bid.bid_amount|add:bid.quantity|floatformat:2 }})</p>
+                                        <p class="mb-1"><strong>સૌથી વધુ બિડ:</strong> ₹{{ bid.lot.get_current_highest_bid|floatformat:2 }}</p>
+                                        <p class="mb-1"><strong>સમાપ્તિ:</strong> {{ bid.lot.expiry_date|timeuntil }}</p>
+                                        <a href="{% url 'enam:lot_detail' bid.lot.lot_id %}" class="btn btn-sm btn-outline-success mt-2 w-100">
+                                            <i class="fas fa-eye me-2"></i>લોટ જુઓ
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        {% empty %}
+                            <div class="col-12">
+                                <p class="text-muted text-center mb-0">કોઈ સક્રિય બિડ નથી</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- જીતેલી બિડ ટૅબ -->
+        <div class="tab-pane fade" id="won-bids" role="tabpanel">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>જીતેલી બિડ</h5>
+                </div>
+                <div class="card-body">
+                    {% if winning_bids %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>લોટ ID</th>
+                                        <th>પાક</th>
+                                        <th>જીતેલી બિડ</th>
+                                        <th>જથ્થો</th>
+                                        <th>કુલ રકમ</th>
+                                        <th>સ્ટેટસ</th>
+                                        <th>એક્શન</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for bid in winning_bids %}
+                                    <tr>
+                                        <td>{{ bid.lot.lot_id }}</td>
+                                        <td>{{ bid.lot.commodity.name }}</td>
+                                        <td class="fw-bold text-success">₹{{ bid.bid_amount|floatformat:2 }}</td>
+                                        <td>{{ bid.quantity }} {{ bid.lot.unit }}</td>
+                                        <td>₹{{ bid.bid_amount|floatformat:2 }} x {{ bid.quantity|floatformat:2 }} = <strong>₹{{ bid.get_total_amount|floatformat:2 }}</strong></td>
+                                        <td>
+                                            {% if bid.lot.status == 'sold' %}
+                                                <span class="badge bg-success">વેચાણ પાક્કું</span>
+                                            {% elif bid.lot.status == 'delivered' %}
+                                                <span class="badge bg-info">ડિલિવરી થઈ</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if bid.lot.transaction %}
+                                            <a href="{% url 'enam:transaction_detail' bid.lot.transaction.id %}" class="btn btn-sm btn-outline-success">
+                                                <i class="fas fa-file-invoice"></i>
+                                            </a>
+                                            {% else %}
+                                                <span class="text-muted">—</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">હજી સુધી કોઈ બિડ જીતી નથી</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ટ્રાન્ઝેક્શન ટૅબ -->
+        <div class="tab-pane fade" id="transactions" role="tabpanel">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-exchange-alt me-2"></i>તમારા ટ્રાન્ઝેક્શન</h5>
+                </div>
+                <div class="card-body">
+                    {% if winning_bids %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>તારીખ</th>
+                                        <th>લોટ ID</th>
+                                        <th>પાક</th>
+                                        <th>રકમ</th>
+                                        <th>પેમેન્ટ સ્ટેટસ</th>
+                                        <th>ડિલિવરી સ્ટેટસ</th>
+                                        <th>એક્શન</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for bid in winning_bids %}
+                                        {% if bid.lot.transaction %}
+                                        <tr>
+                                            <td>{{ bid.lot.transaction.created_at|date:"d/m/Y" }}</td>
+                                            <td>{{ bid.lot.lot_id }}</td>
+                                            <td>{{ bid.lot.commodity.name }}</td>
+                                            <td>₹{{ bid.lot.transaction.total_amount|floatformat:2 }}</td>
+                                            <td>
+                                                {% if bid.lot.transaction.payment_status == 'completed' %}
+                                                    <span class="badge bg-success">ચૂકવણી થઈ</span>
+                                                {% else %}
+                                                    <span class="badge bg-warning">પેન્ડિંગ</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if bid.lot.transaction.delivery_status == 'delivered' %}
+                                                    <span class="badge bg-success">ડિલિવરી થઈ</span>
+                                                {% else %}
+                                                    <span class="badge bg-warning">પેન્ડિંગ</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'enam:transaction_detail' bid.lot.transaction.id %}" class="btn btn-sm btn-outline-success">
+                                                    <i class="fas fa-file-invoice"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endif %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">કોઈ ટ્રાન્ઝેક્શન નથી</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ભલામણ કરેલ લોટ -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-star me-2"></i>ભલામણ કરેલ લોટ</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for lot in recommended_lots %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100 border-success">
+                                <div class="card-body">
+                                    <h6 class="text-success">{{ lot.commodity.name }}</h6>
+                                    <p class="mb-1"><small>લોટ ID: {{ lot.lot_id }}</small></p>
+                                    <p class="mb-1"><strong>જથ્થો:</strong> {{ lot.quantity }} {{ lot.unit }}</p>
+                                    <p class="mb-1"><strong>બેઝ પ્રાઇસ:</strong> ₹{{ lot.base_price|floatformat:2 }}</p>
+                                    <p class="mb-1"><strong>સૌથી વધુ બિડ:</strong> ₹{{ lot.get_current_highest_bid|floatformat:2 }}</p>
+                                    <a href="{% url 'enam:lot_detail' lot.lot_id %}" class="btn btn-sm btn-outline-success mt-2 w-100">
+                                        <i class="fas fa-eye me-2"></i>જુઓ
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-center">
+                            <p class="text-muted mb-0">હાલમાં કોઈ ભલામણ નથી</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .nav-tabs .nav-link {
+        color: #28a745;
+        border: none;
+        padding: 10px 20px;
+        font-weight: 500;
+    }
+    .nav-tabs .nav-link:hover {
+        border: none;
+        color: #1e7e34;
+    }
+    .nav-tabs .nav-link.active {
+        color: #28a745;
+        border-bottom: 3px solid #28a745;
+        background: transparent;
+    }
+    .card {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .card-header {
+        background: linear-gradient(135deg, #1b5e20 0%, #4caf50 100%);
+    }
+    .opacity-50 {
+        opacity: 0.5;
+    }
+    .badge {
+        padding: 5px 10px;
+    }
+    .table td {
+        vertical-align: middle;
+    }
+</style>
+
+<script>
+    // ટેબ સક્રિય રાખો
+    document.addEventListener('DOMContentLoaded', function() {
+        var triggerTabList = [].slice.call(document.querySelectorAll('#dashboardTabs button'));
+        triggerTabList.forEach(function(triggerEl) {
+            var tabTrigger = new bootstrap.Tab(triggerEl);
+            triggerEl.addEventListener('click', function(event) {
+                event.preventDefault();
+                tabTrigger.show();
+            });
+        });
+    });
+</script>
+{% endblock %}

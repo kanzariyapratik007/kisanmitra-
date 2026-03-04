@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}અમારા વિશે - કિસાનમિત્ર{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- હેડર સેક્શન -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4 text-success mb-3">
+                <i class="fas fa-seedling me-2"></i>કિસાનમિત્ર
+            </h1>
+            <h2 class="h3 text-muted">ખેડૂતો માટે એક ડિજિટલ મંચ</h2>
+            <div class="divider bg-success mx-auto" style="width: 100px; height: 3px; margin: 20px auto;"></div>
+        </div>
+    </div>
+
+    <!-- અમારા વિશે વિગતવાર માહિતી -->
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h3 class="text-success mb-3">
+                        <i class="fas fa-quote-right me-2"></i>અમારી વાર્તા
+                    </h3>
+                    <p class="lead">કિસાનમિત્રની શરૂઆત 2024 માં ગુજરાતના ખેડૂતો માટે કરવામાં આવી.</p>
+                    <p>અમારો ઉદ્દેશ્ય ખેડૂતોને તેમના માલના વેચાણ માટે એક પારદર્શક, સરળ અને નફાકારક મંચ પ્રદાન કરવાનો છે. અમે માનીએ છીએ કે ટેકનોલોજીનો ઉપયોગ કરીને ખેડૂતોને સશક્ત બનાવી શકાય છે.</p>
+                    <p>અમારા મંચ દ્વારા ખેડૂતો સીધા ખરીદદારો સાથે જોડાઈ શકે છે, દલાલી બચાવી શકે છે અને તેમના માલના શ્રેષ્ઠ ભાવ મેળવી શકે છે.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h3 class="text-success mb-3">
+                        <i class="fas fa-bullseye me-2"></i>અમારો ઉદ્દેશ્ય
+                    </h3>
+                    <ul class="list-unstyled">
+                        <li class="mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>પારદર્શક વેપાર:</strong> ખેડૂત અને ખરીદદાર વચ્ચે સીધો વેપાર
+                        </li>
+                        <li class="mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>વાજબી ભાવ:</strong> ખુલ્લી બિડિંગ સિસ્ટમ દ્વારા શ્રેષ્ઠ ભાવ
+                        </li>
+                        <li class="mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>ટેકનોલોજીનો ઉપયોગ:</strong> QR કોડ, ઓનલાઇન ટ્રેકિંગ
+                        </li>
+                        <li class="mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>સુરક્ષિત ચુકવણી:</strong> બેંક ટ્રાન્સફર દ્વારા સીધી ચુકવણી
+                        </li>
+                        <li class="mb-3">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <strong>બહુ-ભાષા સપોર્ટ:</strong> ગુજરાતી, હિન્દી, અંગ્રેજી
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- અમારી ટીમ -->
+    <div class="row mb-5">
+        <div class="col-12 text-center mb-4">
+            <h2 class="text-success">અમારી ટીમ</h2>
+            <p class="text-muted">કિસાનમિત્ર પાછળની સમર્પિત ટીમ</p>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle fa-4x text-success"></i>
+                    </div>
+                    <h4>કાર્તિકભાઈ ચૌહાણ</h4>
+                    <p class="text-muted">સ્થાપક અને સીઇઓ</p>
+                    <p>20+ વર્ષનો ખેતી અને વેપારનો અનુભવ</p>
+                    <div class="social-links">
+                        <a href="#" class="text-success me-2"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="text-success me-2"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-success"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle fa-4x text-success"></i>
+                    </div>
+                    <h4>પ્રતિકભાઈ કણઝરિયા</h4>
+                    <p class="text-muted">ટેકનિકલ ડિરેક્ટર</p>
+                    <p>15+ વર્ષનો સોફ્ટવેર ડેવલપમેન્ટ અનુભવ</p>
+                    <div class="social-links">
+                        <a href="#" class="text-success me-2"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="text-success me-2"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-success"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle fa-4x text-success"></i>
+                    </div>
+                    <h4>સતીશભાઈ કણઝરિયા</h4>
+                    <p class="text-muted">ખેડૂત સંબંધ અધિકારી</p>
+                    <p>10+ વર્ષનો ખેડૂતો સાથે કામ કરવાનો અનુભવ</p>
+                    <div class="social-links">
+                        <a href="#" class="text-success me-2"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="text-success me-2"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-success"><i class="fas fa-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- આંકડાકીય માહિતી -->
+    <div class="row mb-5">
+        <div class="col-12 text-center mb-4">
+            <h2 class="text-success">અમારી સિદ્ધિઓ</h2>
+        </div>
+
+        <div class="col-md-3 col-6 mb-4">
+            <div class="card border-0 bg-light text-center">
+                <div class="card-body">
+                    <h1 class="text-success display-4">1000+</h1>
+                    <p class="mb-0">નોંધાયેલા ખેડૂતો</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6 mb-4">
+            <div class="card border-0 bg-light text-center">
+                <div class="card-body">
+                    <h1 class="text-success display-4">500+</h1>
+                    <p class="mb-0">નોંધાયેલા ખરીદદારો</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6 mb-4">
+            <div class="card border-0 bg-light text-center">
+                <div class="card-body">
+                    <h1 class="text-success display-4">5000+</h1>
+                    <p class="mb-0">લોટ વેચાયા</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-6 mb-4">
+            <div class="card border-0 bg-light text-center">
+                <div class="card-body">
+                    <h1 class="text-success display-4">50+</h1>
+                    <p class="mb-0">APMC મંડીઓ</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- સંપર્ક માહિતી -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 shadow">
+                <div class="card-body p-5">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h3 class="text-success mb-4">
+                                <i class="fas fa-map-marker-alt me-2"></i>અમારું સરનામું
+                            </h3>
+                            <p>
+                                <strong>કિસાનમિત્ર હેડ ઓફિસ</strong><br>
+                                123, ગુજરાત ઇન્ફોસિટી<br>
+                                ગાંધીનગર - 382010<br>
+                                ગુજરાત, ભારત
+                            </p>
+
+                            <h4 class="text-success mt-4 mb-3">સંપર્ક માધ્યમો</h4>
+                            <p>
+                                <i class="fas fa-phone text-success me-2"></i> +91 9737356415<br>
+                                <i class="fas fa-envelope text-success me-2"></i> info@kisanmitra.com<br>
+                                <i class="fas fa-globe text-success me-2"></i> www.kisanmitra.com
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <h3 class="text-success mb-4">
+                                <i class="fas fa-clock me-2"></i>કાર્યકારી સમય
+                            </h3>
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td>સોમવાર - શુક્રવાર</td>
+                                    <td>:</td>
+                                    <td>સવારે 9:00 - સાંજે 6:00</td>
+                                </tr>
+                                <tr>
+                                    <td>શનિવાર</td>
+                                    <td>:</td>
+                                    <td>સવારે 9:00 - સાંજે 2:00</td>
+                                </tr>
+                                <tr>
+                                    <td>રવિવાર</td>
+                                    <td>:</td>
+                                    <td>બંધ</td>
+                                </tr>
+                            </table>
+
+                            <h4 class="text-success mt-4 mb-3">અમને અનુસરો</h4>
+                            <div class="social-links">
+                                <a href="#" class="btn btn-outline-success me-2"><i class="fab fa-facebook-f"></i></a>
+                                <a href="#" class="btn btn-outline-success me-2"><i class="fab fa-twitter"></i></a>
+                                <a href="#" class="btn btn-outline-success me-2"><i class="fab fa-instagram"></i></a>
+                                <a href="#" class="btn btn-outline-success"><i class="fab fa-youtube"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ સેક્શન -->
+    <div class="row mb-5">
+        <div class="col-12 text-center mb-4">
+            <h2 class="text-success">વારંવાર પૂછાતા પ્રશ્નો</h2>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="text-success">
+                        <i class="fas fa-question-circle me-2"></i>કિસાનમિત્ર શું છે?
+                    </h5>
+                    <p>કિસાનમિત્ર એક ઓનલાઇન મંચ છે જે ખેડૂતો અને ખરીદદારોને સીધા જોડે છે. અહીં ખેડૂતો તેમનો માલ ઓનલાઇન વેચી શકે છે અને ખરીદદારો સીધા ખેડૂત પાસેથી ખરીદી કરી શકે છે.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="text-success">
+                        <i class="fas fa-question-circle me-2"></i>કેવી રીતે નોંધણી કરવી?
+                    </h5>
+                    <p>હોમ પેજ પર "રજિસ્ટર" બટન પર ક્લિક કરો. ત્યાં તમારી માહિતી ભરો અને ખેડૂત કે ખરીદદાર તરીકે નોંધણી કરો. નોંધણી સંપૂર્ણપણે મફત છે.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="text-success">
+                        <i class="fas fa-question-circle me-2"></i>લોટ બનાવવા માટે શું જરૂરી છે?
+                    </h5>
+                    <p>તમારે પાકની માહિતી, જથ્થો, ગુણવત્તા અને અપેક્ષિત ભાવ જેવી માહિતી આપવી પડશે. લોટ બનાવ્યા પછી એડમિન દ્વારા તેને વેરિફાઇ કરવામાં આવશે.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="text-success">
+                        <i class="fas fa-question-circle me-2"></i>ચુકવણી કેવી રીતે થાય છે?
+                    </h5>
+                    <p>વેચાણ પછી રકમ સીધી તમારા બેંક ખાતામાં જમા કરવામાં આવે છે. APMC દ્વારા 1% કમિશન કાપવામાં આવે છે.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- કાર્યવાહી માટેનું બટન -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <a href="{% url 'accounts:register' %}" class="btn btn-success btn-lg me-2">
+                <i class="fas fa-user-plus me-2"></i>આજે જ નોંધણી કરો
+            </a>
+            <a href="{% url 'core:connect' %}" class="btn btn-outline-success btn-lg">
+                <i class="fas fa-envelope me-2"></i>સંપર્ક કરો
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .divider {
+        width: 100px;
+        height: 3px;
+        margin: 20px auto;
+    }
+    .social-links a {
+        transition: all 0.3s;
+    }
+    .social-links a:hover {
+        transform: translateY(-3px);
+    }
+    .card {
+        transition: transform 0.3s;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    .display-4 {
+        font-size: 2.5rem;
+    }
+    @media (max-width: 768px) {
+        .display-4 {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}

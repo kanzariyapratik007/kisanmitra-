@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}લોગિન - કિસાનમિત્ર{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg border-0 rounded-lg mt-5">
+                <div class="card-header bg-success text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-seedling me-2"></i>કિસાનમિત્ર
+                    </h3>
+                    <p class="mb-0 mt-2">તમારા ખાતામાં લોગિન કરો</p>
+                </div>
+
+                <div class="card-body p-4">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="form-group mb-3">
+                            <label for="id_username" class="form-label">
+                                <i class="fas fa-user me-2"></i>વપરાશકર્તા નામ
+                            </label>
+                            <input type="text" name="username" class="form-control form-control-lg"
+                                   id="id_username" placeholder="તમારું યુઝરનેમ દાખલ કરો" required>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="id_password" class="form-label">
+                                <i class="fas fa-lock me-2"></i>પાસવર્ડ
+                            </label>
+                            <input type="password" name="password" class="form-control form-control-lg"
+                                   id="id_password" placeholder="તમારો પાસવર્ડ દાખલ કરો" required>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="remember_me">
+                                <label class="form-check-label" for="remember_me">મને યાદ રાખો</label>
+                            </div>
+                            <a href="#" class="text-success">પાસવર્ડ ભૂલી ગયા?</a>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>લોગિન કરો
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <div class="text-center">
+                        <p class="mb-2">નવા વપરાશકર્તા છો?</p>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'accounts:register' %}" class="btn btn-outline-success">
+                                <i class="fas fa-user-plus me-2"></i>નવું એકાઉન્ટ બનાવો
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            તમારી માહિતી સુરક્ષિત છે
+                        </small>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light text-center py-3">
+                    <div class="row">
+                        <div class="col-6">
+                            <a href="{% url 'core:home' %}" class="text-decoration-none">
+                                <i class="fas fa-home me-1"></i>હોમ
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="{% url 'core:about' %}" class="text-decoration-none">
+                                <i class="fas fa-info-circle me-1"></i>મદદ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ડેમો ક્રેડેન્શિયલ્સ (ફક્ત ડેવલપમેન્ટ માટે) -->
+            {% if debug %}
+            <div class="card mt-3 border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <i class="fas fa-info-circle me-2"></i>ડેમો માહિતી (ફક્ત ડેવલપમેન્ટ)
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>ખેડૂત:</strong><br>
+                            યુઝરનેમ: farmer1<br>
+                            પાસવર્ડ: farmer@123
+                        </div>
+                        <div class="col-md-6">
+                            <strong>ખરીદદાર:</strong><br>
+                            યુઝરનેમ: buyer1<br>
+                            પાસવર્ડ: buyer@123
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+    .card-header {
+        background: linear-gradient(135deg, #1b5e20 0%, #4caf50 100%);
+    }
+    .btn-success {
+        background: linear-gradient(135deg, #1b5e20 0%, #4caf50 100%);
+        border: none;
+        transition: transform 0.3s;
+    }
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,100,0,0.3);
+    }
+    .form-control:focus {
+        border-color: #4caf50;
+        box-shadow: 0 0 0 0.2rem rgba(76, 175, 80, 0.25);
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    // ફોર્મ વેલિડેશન
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const username = document.getElementById('id_username').value;
+        const password = document.getElementById('id_password').value;
+
+        if (!username || !password) {
+            e.preventDefault();
+            alert('કૃપા કરીને યુઝરનેમ અને પાસવર્ડ બંને દાખલ કરો');
+        }
+    });
+
+    // Enter કી સાથે ફોર્મ સબમિટ
+    document.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.querySelector('form').submit();
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

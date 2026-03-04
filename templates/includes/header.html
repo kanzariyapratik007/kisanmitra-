@@ -1,0 +1,98 @@
+{% load static %}
+<header class="header">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'core:home' %}">
+                <i class="fas fa-seedling"></i> KisanMitra
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:home' %}">
+                            <i class="fas fa-home"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:about' %}">
+                            <i class="fas fa-info-circle"></i> About
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:connect' %}">
+                            <i class="fas fa-handshake"></i> Connect
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'enam:lot_list' %}">
+                            <i class="fas fa-store"></i> e-NAM
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'enam:market_prices' %}">
+                            <i class="fas fa-chart-line"></i> Market Prices
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:alerts' %}">
+                            <i class="fas fa-exclamation-triangle"></i> Alerts
+                        </a>
+                    </li>
+                    {% if user.is_authenticated and user.user_type == 'admin' or user.is_superuser %}
+                    <li class="nav-item">
+    <a class="nav-link" href="{% url 'enam:qr_scanner' %}">
+        <i class="fas fa-qrcode"></i> QR સ્કેન
+    </a>
+</li>
+{% endif %}
+                </ul>
+
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle"></i> {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">
+                                    <i class="fas fa-id-card"></i> Profile
+                                </a></li>
+                                {% if user.is_farmer %}
+                                <li><a class="dropdown-item" href="{% url 'enam:farmer_lots' %}">
+                                    <i class="fas fa-tractor"></i> My Lots
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'enam:create_lot' %}">
+                                    <i class="fas fa-plus-circle"></i> Create Lot
+                                </a></li>
+                                {% else %}
+                                <li><a class="dropdown-item" href="{% url 'enam:buyer_dashboard' %}">
+                                    <i class="fas fa-shopping-cart"></i> My Bids
+                                </a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'accounts:login' %}">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link btn btn-warning text-dark" href="{% url 'accounts:register' %}">
+                                <i class="fas fa-user-plus"></i> Register
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>

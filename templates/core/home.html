@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Hero Section with Image and Overlay Text -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="position-relative">
+                <!-- ફોટો -->
+                <img src="{% static 'images/Gemini_Generated_Image_efj304efj304efj3 (1).png' %}"
+                     alt="KisanMitra - Farmer Marketplace"
+                     class="img-fluid w-100 rounded shadow-lg"
+                     style="max-height: 500px; object-fit: cover;">
+
+                <!-- ફોટાની ઉપર ટેક્સ્ટ (ઓવરલે) -->
+                <div class="position-absolute top-50 start-50 translate-middle text-center text-white p-4 rounded"
+                     style="background-color: rgba(0, 0, 0, 0.6); width: 90%; max-width: 800px;">
+
+                    <h1 class="display-4 fw-bold">
+                        <i class="fas fa-seedling me-2"></i>કિસાનમિત્રમાં આપનું સ્વાગત છે
+                    </h1>
+
+                    <p class="lead mb-3">ખેડૂતો માટે એક ડિજિટલ મંચ - સીધા ખેડૂતથી ખરીદદાર સુધી</p>
+
+                    <hr class="my-3 bg-white" style="height: 2px; opacity: 0.5;">
+
+                    <h5 class="mb-0">FARMER-TO-BUYER MARKETPLACE </h5>
+
+                    {% if not user.is_authenticated %}
+                    <div class="mt-4">
+                        <a href="{% url 'accounts:register' %}" class="btn btn-success btn-lg me-2">
+                            <i class="fas fa-user-plus"></i> નવું એકાઉન્ટ બનાવો
+                        </a>
+                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> લોગિન કરો
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ખેડૂત કોર્નર Section -->
+    <div class="farmer-section">
+        <div class="farmer-title">
+            <i class="fas fa-tractor fa-2x"></i>
+            <h2>ખેડૂત કોર્નર</h2>
+        </div>
+        <div class="farmer-grid">
+            {% if farmer_corners %}
+                {% for corner in farmer_corners %}
+                <div class="farmer-card">
+                    <i class="fas {{ corner.icon }} fa-3x text-success mb-3"></i>
+                    <h3>{{ corner.title }}</h3>
+                    <p>{{ corner.description }}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center">
+                    <p>કોઈ માહિતી ઉપલબ્ધ નથી</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ઝડપી લિંક્સ -->
+    <div class="row mt-5">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-store fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">e-NAM બજાર</h5>
+                    <p class="card-text">ઓનલાઇન મંડીમાં તમારો માલ વેચો</p>
+                    <a href="{% url 'enam:lot_list' %}" class="btn btn-primary">લોટ જુઓ</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">બજાર ભાવ</h5>
+                    <p class="card-text">તાજા બજાર ભાવ જાણો</p>
+                    <a href="{% url 'enam:market_prices' %}" class="btn btn-success">ભાવ જુઓ</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">એલર્ટ્સ</h5>
+                    <p class="card-text">હવામાન અને સરકારી યોજનાઓ</p>
+                    <a href="{% url 'core:alerts' %}" class="btn btn-warning">જુઓ</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- આંકડાકીય માહિતી -->
+    <div class="row mt-4 bg-light p-4 rounded">
+        <div class="col-md-3 col-6 text-center mb-3">
+            <h2 class="text-success">1000+</h2>
+            <p>ખેડૂતો</p>
+        </div>
+        <div class="col-md-3 col-6 text-center mb-3">
+            <h2 class="text-success">500+</h2>
+            <p>ખરીદદારો</p>
+        </div>
+        <div class="col-md-3 col-6 text-center mb-3">
+            <h2 class="text-success">5000+</h2>
+            <p>લોટ વેચાયા</p>
+        </div>
+        <div class="col-md-3 col-6 text-center mb-3">
+            <h2 class="text-success">50+</h2>
+            <p>APMC મંડીઓ</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .position-relative {
+        position: relative;
+    }
+    .position-absolute {
+        position: absolute;
+    }
+    .translate-middle {
+        transform: translate(-50%, -50%);
+    }
+    .farmer-section {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        border-left: 5px solid #4caf50;
+    }
+    .farmer-title {
+        color: #1b5e20;
+        margin-bottom: 15px;
+
+        align-items: center;
+        gap: 10px;
+    }
+    .farmer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+    .farmer-card {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+    .farmer-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+
+    /* ઓવરલે નાનો કરવા માટે અહીં ફેરફાર કરો */
+    .overlay-text {
+        position: absolute;       /* image પર fixed overlay */
+        top: 50%;                 /* vertical center */
+        left: 50%;                /* horizontal center */
+        transform: translate(-50%, -50%); /* exact center */
+        background-color: rgba(0, 128, 0, 0.6); /* semi-transparent green */
+        padding: 10px;            /* પેડિંગ ઘટાડ્યું (30 થી 20) */
+        width: 50%;               /* પહોળાઈ ઘટાડી (90% થી 80%) */
+        max-width: 300px;         /* મહત્તમ પહોળાઈ ઘટાડી (800px થી 600px) */
+        border-radius: 10px;
+        color: white;
+        text-align: center;
+        z-index: 10;             /* ensure on top of image */
+    }
+
+    /* મોબાઇલ માટે વધુ નાનો */
+    @media (max-width: 768px) {
+        .overlay-text {
+            max-width: 50%;        /* મોબાઇલમાં 90% */
+            padding: 12px;         /* પેડિંગ વધુ ઘટાડ્યું */
+            width: 45%;            /* પહોળાઈ થોડી વધારે */
+        }
+        .overlay-text h1 {
+            font-size: 1.3rem;     /* ફોન્ટ સાઇઝ ઘટાડી */
+        }
+        .overlay-text .lead {
+            font-size: 0.95rem;
+        }
+        .overlay-text h5 {
+            font-size: 0.85rem;
+        }
+    }
+
+    /* ખૂબ નાના મોબાઇલ માટે */
+    @media (max-width: 480px) {
+        .overlay-text {
+            padding: 10px;         /* પેડિંગ વધુ ઘટાડ્યું */
+            width: 50%;
+        }
+        .overlay-text h1 {
+            font-size: 1.1rem;
+        }
+        .overlay-text .lead {
+            font-size: 0.85rem;
+        }
+        .overlay-text h5 {
+            font-size: 0.75rem;
+        }
+    }
+
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    console.log('Home page loaded successfully!');
+</script>
+{% endblock %}

@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}e-NAM લોટ યાદી - કિસાનમિત્ર{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- હેડર સેક્શન -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-success mb-3">
+                <i class="fas fa-store me-2"></i>e-NAM બજાર
+            </h1>
+            <p class="lead text-muted">અહીં ઉપલબ્ધ તમામ લોટ જુઓ અને બિડ કરો</p>
+        </div>
+    </div>
+
+    <!-- ફિલ્ટર સેક્શન -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="commodity" class="form-label">પાક</label>
+                            <select name="commodity" id="commodity" class="form-select">
+                                <option value="">બધા પાક</option>
+                                {% for commodity in commodities %}
+                                    <option value="{{ commodity.id }}" {% if request.GET.commodity == commodity.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ commodity.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="apmc" class="form-label">APMC મંડી</label>
+                            <select name="apmc" id="apmc" class="form-select">
+                                <option value="">બધી મંડીઓ</option>
+                                {% for apmc in apmcs %}
+                                    <option value="{{ apmc.id }}" {% if request.GET.apmc == apmc.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ apmc.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="search" class="form-label">શોધ</label>
+                            <input type="text" name="search" id="search" class="form-control"
+                                   placeholder="લોટ ID, ખેડૂત નામ..." value="{{ request.GET.search }}">
+                        </div>
+
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-search me-2"></i>શોધો
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- લોટ યાદી -->
+    <div class="row">
+        {% if lots %}
+            {% for lot in lots %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm hover-card">
+                    <div class="card-header bg-success text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">લોટ #{{ lot.lot_id }}</span>
+                            <span class="badge bg-light text-success">{{ lot.get_status_display }}</span>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <h5 class="card-title text-success mb-3">
+                            <i class="fas fa-seedling me-2"></i>{{ lot.commodity.name }}
+                        </h5>
+
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td><i class="fas fa-user me-2"></i>ખેડૂત:</td>
+                                <td class="text-end">{{ lot.farmer_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-weight me-2"></i>જથ્થો:</td>
+                                <td class="text-end">{{ lot.quantity }} {{ lot.unit }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-rupee-sign me-2"></i>બેઝ પ્રાઇસ:</td>
+                                <td class="text-end">₹{{ lot.base_price|floatformat:2 }}/{{ lot.unit }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-gavel me-2"></i>સૌથી વધુ બિડ:</td>
+                                <td class="text-end">
+                                    {% if lot.get_current_highest_bid %}
+                                        <span class="text-success fw-bold">₹{{ lot.get_current_highest_bid|floatformat:2 }}</span>
+                                    {% else %}
+                                        <span class="text-muted">કોઈ બિડ નથી</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-users me-2"></i>કુલ બિડ:</td>
+                                <td class="text-end">{{ lot.get_total_bids }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-store me-2"></i>APMC:</td>
+                                <td class="text-end">{{ lot.apmc.name }}</td>
+                            </tr>
+                            <tr>
+                                <td><i class="fas fa-calendar me-2"></i>સમાપ્તિ:</td>
+                                <td class="text-end">{{ lot.expiry_date|date:"d/m/Y" }}</td>
+                            </tr>
+                        </table>
+
+                        {% if lot.quality_parameters %}
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                <i class="fas fa-chart-line me-1"></i>
+                                ગુણવત્તા: ભેજ {{ lot.moisture }}%, કચરો {{ lot.foreign_matter }}%
+                            </small>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-footer bg-white">
+                        <div class="d-grid">
+                            <a href="{% url 'enam:lot_detail' lot.lot_id %}" class="btn btn-outline-success">
+                                <i class="fas fa-eye me-2"></i>લોટ જુઓ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- પેજિનેશન -->
+            {% if lots.has_other_pages %}
+            <div class="col-12">
+                <nav aria-label="પેજિનેશન" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if lots.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ lots.previous_page_number }}{% if request.GET.commodity %}&commodity={{ request.GET.commodity }}{% endif %}{% if request.GET.apmc %}&apmc={{ request.GET.apmc }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                                    પાછળ
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        {% for i in lots.paginator.page_range %}
+                            <li class="page-item {% if lots.number == i %}active{% endif %}">
+                                <a class="page-link" href="?page={{ i }}{% if request.GET.commodity %}&commodity={{ request.GET.commodity }}{% endif %}{% if request.GET.apmc %}&apmc={{ request.GET.apmc }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                                    {{ i }}
+                                </a>
+                            </li>
+                        {% endfor %}
+
+                        {% if lots.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ lots.next_page_number }}{% if request.GET.commodity %}&commodity={{ request.GET.commodity }}{% endif %}{% if request.GET.apmc %}&apmc={{ request.GET.apmc }}{% endif %}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">
+                                    આગળ
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            {% endif %}
+
+        {% else %}
+            <!-- કોઈ લોટ ન હોય તો -->
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-box-open fa-5x text-muted"></i>
+                    </div>
+                    <h3 class="text-muted mb-3">હાલમાં કોઈ લોટ ઉપલબ્ધ નથી</h3>
+                    <p class="mb-4">નવા લોટ ટૂંક સમયમાં ઉમેરવામાં આવશે</p>
+
+                    {% if user.is_authenticated and user.is_farmer %}
+                        <a href="{% url 'enam:create_lot' %}" class="btn btn-success btn-lg">
+                            <i class="fas fa-plus-circle me-2"></i>નવો લોટ બનાવો
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts:register' %}" class="btn btn-success btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>નોંધણી કરો અને લોટ બનાવો
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- માહિતી સેક્શન -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title text-success mb-3">
+                        <i class="fas fa-info-circle me-2"></i>e-NAM વિશે માહિતી
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-3 col-6 mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>પારદર્શક બિડિંગ
+                        </div>
+                        <div class="col-md-3 col-6 mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>સીધા ખેડૂત પાસેથી
+                        </div>
+                        <div class="col-md-3 col-6 mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>સુરક્ષિત ચુકવણી
+                        </div>
+                        <div class="col-md-3 col-6 mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>ગુણવત્તા ચકાસણી
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2) !important;
+    }
+    .card-header {
+        background: linear-gradient(135deg, #1b5e20 0%, #4caf50 100%);
+    }
+    .table td {
+        padding: 0.3rem;
+    }
+    .pagination .page-link {
+        color: #28a745;
+    }
+    .pagination .active .page-link {
+        background-color: #28a745;
+        border-color: #28a745;
+        color: white;
+    }
+    .badge {
+        font-size: 0.8rem;
+        padding: 5px 10px;
+    }
+</style>
+
+<script>
+    // ફોર્મ સબમિટ થાય ત્યારે ખાલી ફીલ્ડ્સ દૂર કરો
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const inputs = this.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            if (!input.value) {
+                input.disabled = true;
+            }
+        });
+    });
+</script>
+{% endblock %}

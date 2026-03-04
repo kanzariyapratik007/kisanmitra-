@@ -1,0 +1,264 @@
+    {% extends 'base.html' %}
+    {% load static %}
+    {% load crispy_forms_tags %}
+
+    {% block title %}નવો લોટ બનાવો - કિસાનમિત્ર{% endblock %}
+
+    {% block content %}
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow-lg border-0 rounded-lg mt-4">
+                    <div class="card-header bg-success text-white">
+                        <h3 class="mb-0">
+                            <i class="fas fa-plus-circle me-2"></i>નવો લોટ બનાવો
+                        </h3>
+                        <p class="mb-0 mt-2">તમારો માલ વેચવા માટે નવો લોટ બનાવો</p>
+                    </div>
+
+                    <div class="card-body p-4">
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <form method="post" id="lotForm" enctype="multipart/form-data">
+                            {% csrf_token %}
+
+                            <!-- પાકની માહિતી -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-success border-bottom pb-2">
+                                        <i class="fas fa-seedling me-2"></i>પાકની માહિતી
+                                    </h5>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">પાક <span class="text-danger">*</span></label>
+                                    <select name="commodity" class="form-control" id="commodity" required>
+                                        <option value="">-- પાક પસંદ કરો --</option>
+                                        {% for commodity in commodities %}
+                                        <option value="{{ commodity.id }}">{{ commodity.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">જથ્થો <span class="text-danger">*</span></label>
+                                    <input type="number" name="quantity" class="form-control" step="0.01" min="0.01" required>
+                                    <small class="text-muted">ક્વિન્ટલમાં</small>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">એકમ</label>
+                                    <input type="text" name="unit" class="form-control" value="ક્વિન્ટલ" readonly>
+                                </div>
+                            </div>
+
+                            <!-- ગુણવત્તાની માહિતી -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-success border-bottom pb-2">
+                                        <i class="fas fa-chart-line me-2"></i>ગુણવત્તાની માહિતી
+                                    </h5>
+                                </div>
+
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">ભેજ (%)</label>
+                                    <input type="number" name="moisture" class="form-control" step="0.01" min="0" max="100">
+                                </div>
+
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">વિદેશી પદાર્થ (%)</label>
+                                    <input type="number" name="foreign_matter" class="form-control" step="0.01" min="0" max="100">
+                                </div>
+
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">બગડેલા દાણા (%)</label>
+                                    <input type="number" name="damaged_grains" class="form-control" step="0.01" min="0" max="100">
+                                </div>
+
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">ઘાત લાગેલા દાણા (%)</label>
+                                    <input type="number" name="weevilled_grains" class="form-control" step="0.01" min="0" max="100">
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label">ગ્રેડ</label>
+                                    <input type="text" name="grade" class="form-control" placeholder="દા.ત. A, B, C">
+                                </div>
+                            </div>
+
+                            <!-- ભાવની માહિતી -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-success border-bottom pb-2">
+                                        <i class="fas fa-rupee-sign me-2"></i>ભાવની માહિતી
+                                    </h5>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">બેઝ પ્રાઇસ (લઘુત્તમ) <span class="text-danger">*</span></label>
+                                    <input type="number" name="base_price" class="form-control" step="0.01" min="0" required>
+                                    <small class="text-muted">પ્રતિ ક્વિન્ટલ</small>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">અપેક્ષિત ભાવ</label>
+                                    <input type="number" name="expected_price" class="form-control" step="0.01" min="0">
+                                    <small class="text-muted">પ્રતિ ક્વિન્ટલ</small>
+                                </div>
+
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">રિઝર્વ પ્રાઇસ</label>
+                                    <input type="number" name="reserve_price" class="form-control" step="0.01" min="0">
+                                    <small class="text-muted">પ્રતિ ક્વિન્ટલ</small>
+                                </div>
+                            </div>
+
+                            <!-- વેપારની માહિતી -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h5 class="text-success border-bottom pb-2">
+                                        <i class="fas fa-store me-2"></i>વેપારની માહિતી
+                                    </h5>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">APMC મંડી <span class="text-danger">*</span></label>
+                                    <select name="apmc" class="form-control" required>
+                                        <option value="">-- APMC પસંદ કરો --</option>
+                                        {% for apmc in apmcs %}
+                                        <option value="{{ apmc.id }}">{{ apmc.name }} - {{ apmc.city }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">ડિલિવરી APMC</label>
+                                    <select name="delivery_apmc" class="form-control">
+                                        <option value="">-- એ જ APMC --</option>
+                                        {% for apmc in apmcs %}
+                                        <option value="{{ apmc.id }}">{{ apmc.name }} - {{ apmc.city }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">ટ્રેડિંગ પ્રકાર</label>
+                                    <select name="trading_type" class="form-control">
+                                        <option value="public">જાહેર હરાજી</option>
+                                        <option value="private">ખાનગી સોદો</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <div class="form-check mt-4">
+                                        <input type="checkbox" name="is_public" class="form-check-input" id="is_public" checked>
+                                        <label class="form-check-label" for="is_public">
+                                            જાહેર યાદી (બધાને દેખાશે)
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ખેડૂતની માહિતી (આપોઆપ ભરાશે) -->
+                            <div class="row mb-4 bg-light p-3 rounded">
+                                <div class="col-12">
+                                    <h5 class="text-success">
+                                        <i class="fas fa-user me-2"></i>તમારી માહિતી
+                                    </h5>
+                                </div>
+                                <div class="col-md-4">
+                                    <p><strong>નામ:</strong> {{ user.get_full_name|default:user.username }}</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <p><strong>ફોન:</strong> {{ user.phone_number|default:"-" }}</p>
+                                </div>
+                                <div class="col-md-4">
+                                    <p><strong>ગામ:</strong> {{ user.village|default:"-" }}</p>
+                                </div>
+                            </div>
+
+                            <!-- સબમિટ બટન -->
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-success btn-lg w-100">
+                                        <i class="fas fa-check-circle me-2"></i>લોટ બનાવો
+                                    </button>
+                                    <a href="{% url 'enam:farmer_lots' %}" class="btn btn-outline-secondary w-100 mt-2">
+                                        <i class="fas fa-times me-2"></i>રદ કરો
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card-footer bg-light">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            લોટ બનાવ્યા પછી એડમિન દ્વારા વેરિફાઇ કરવામાં આવશે. વેરિફાઇ થયા પછી જ લોટ જાહેર થશે.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // પાક પ્રમાણે વેરાયટી લોડ કરો
+        document.getElementById('commodity').addEventListener('change', function() {
+            var commodityId = this.value;
+            var varietySelect = document.getElementById('variety');
+
+            if (commodityId) {
+                // AJAX થી વેરાયટી લાવો
+                fetch(`/enam/api/get-varieties/?commodity_id=${commodityId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        varietySelect.innerHTML = '<option value="">-- જાત પસંદ કરો --</option>';
+                        data.forEach(variety => {
+                            varietySelect.innerHTML += `<option value="${variety.id}">${variety.name}</option>`;
+                        });
+                    });
+            } else {
+                varietySelect.innerHTML = '<option value="">-- જાત પસંદ કરો --</option>';
+            }
+        });
+
+        // ફોર્મ વેલિડેશન
+        document.getElementById('lotForm').addEventListener('submit', function(e) {
+            var quantity = document.querySelector('input[name="quantity"]').value;
+            var basePrice = document.querySelector('input[name="base_price"]').value;
+            var commodity = document.getElementById('commodity').value;
+
+            if (!commodity) {
+                e.preventDefault();
+                alert('કૃપા કરીને પાક પસંદ કરો');
+                return;
+            }
+
+            if (!quantity || quantity <= 0) {
+                e.preventDefault();
+                alert('કૃપા કરીને યોગ્ય જથ્થો દાખલ કરો');
+                return;
+            }
+
+            if (!basePrice || basePrice <= 0) {
+                e.preventDefault();
+                alert('કૃપા કરીને યોગ્ય બેઝ પ્રાઇસ દાખલ કરો');
+                return;
+            }
+
+            if (!confirm('શું તમે લોટ બનાવવાની પુષ્ટિ કરો છો?')) {
+                e.preventDefault();
+            }
+        });
+    </script>
+
+    {% endblock %}

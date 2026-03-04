@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}એકાઉન્ટ ડિલીટ - કિસાનમિત્ર{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>એકાઉન્ટ ડિલીટ કરો</h4>
+                </div>
+                <div class="card-body text-center">
+                    <i class="fas fa-trash-alt fa-4x text-danger mb-3"></i>
+                    <h5 class="text-danger">શું તમે ખરેખર તમારું એકાઉન્ટ ડિલીટ કરવા માંગો છો?</h5>
+                    <p class="text-muted mb-4">આ પગલું પાછું લઈ શકાતું નથી. તમારી બધી માહિતી કાયમી ધોરણે ખતમ થઈ જશે.</p>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-2"></i>હા, એકાઉન્ટ ડિલીટ કરો
+                            </button>
+                            <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>ના, પાછળ જાઓ
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,327 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}પ્રોફાઇલ - કિસાનમિત્ર{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- હેડર સેક્શન -->
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="display-4 text-success mb-3">
+                <i class="fas fa-user-circle me-2"></i>મારી પ્રોફાઇલ
+            </h1>
+            <p class="lead text-muted">તમારી માહિતી જુઓ અને અપડેટ કરો</p>
+            <div class="divider bg-success mx-auto" style="width: 100px; height: 3px; margin: 20px auto;"></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- સાઇડબાર - પ્રોફાઇલ સારાંશ -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow">
+                <div class="card-body text-center">
+                    {% if user.profile_picture %}
+                        <img src="{{ user.profile_picture.url }}" class="rounded-circle img-fluid mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 150px; height: 150px; font-size: 4rem;">
+                            {{ user.username|first|upper }}
+                        </div>
+                    {% endif %}
+
+                    <h3>{{ user.get_full_name|default:user.username }}</h3>
+                    <p class="text-muted">
+                        {% if user.is_farmer %}
+                            <span class="badge bg-success"><i class="fas fa-tractor me-1"></i>ખેડૂત</span>
+                        {% else %}
+                            <span class="badge bg-info"><i class="fas fa-store me-1"></i>ખરીદદાર</span>
+                        {% endif %}
+                    </p>
+
+                    <hr>
+
+                    <div class="text-start">
+                        <p><i class="fas fa-envelope text-success me-2"></i> {{ user.email|default:"--" }}</p>
+                        <p><i class="fas fa-phone text-success me-2"></i> {{ user.phone_number|default:"--" }}</p>
+                        <p><i class="fas fa-map-marker-alt text-success me-2"></i> {{ user.village|default:"--" }}, {{ user.district|default:"--" }}</p>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-grid">
+                        <a href="{% url 'core:home' %}" class="btn btn-outline-success">
+                            <i class="fas fa-home me-2"></i>હોમ પેજ
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ઝડપી આંકડા (ફક્ત ખેડૂત માટે) -->
+            {% if user.is_farmer and user.farmer_profile %}
+            <div class="card shadow mt-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>મારા આંકડા</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h3 class="text-success mb-0">{{ user.lots.count }}</h3>
+                            <small>કુલ લોટ</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h3 class="text-success mb-0">{{ user.lots.sold.count }}</h3>
+                            <small>વેચાયેલા લોટ</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- મેઇન કન્ટેન્ટ - પ્રોફાઇલ એડિટ ફોર્મ -->
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-edit me-2"></i>પ્રોફાઇલ માહિતી અપડેટ કરો</h5>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data" id="profileForm">
+                        {% csrf_token %}
+
+                        <!-- બેઝિક માહિતી -->
+                        <h6 class="text-success mb-3"><i class="fas fa-info-circle me-2"></i>મૂળભૂત માહિતી</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">યુઝરનેમ</label>
+                                <input type="text" class="form-control" value="{{ user.username }}" readonly disabled>
+                                <small class="text-muted">યુઝરનેમ બદલી શકાતું નથી</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">ઈમેલ</label>
+                                <input type="email" name="email" class="form-control" value="{{ user.email }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">પ્રથમ નામ</label>
+                                <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">છેલ્લું નામ</label>
+                                <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">ફોન નંબર</label>
+                                <input type="text" name="phone_number" class="form-control" value="{{ user.phone_number }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">પ્રોફાઇલ ફોટો</label>
+                                <input type="file" name="profile_picture" class="form-control" accept="image/*">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">ગામ</label>
+                                <input type="text" name="village" class="form-control" value="{{ user.village }}">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">જિલ્લો</label>
+                                <input type="text" name="district" class="form-control" value="{{ user.district }}">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">રાજ્ય</label>
+                                <input type="text" name="state" class="form-control" value="{{ user.state }}">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">સરનામું</label>
+                            <textarea name="address" class="form-control" rows="2">{{ user.address }}</textarea>
+                        </div>
+
+                        <!-- ખેડૂત માટે ખાસ માહિતી -->
+                        {% if user.is_farmer and farmer_form %}
+                        <hr>
+                        <h6 class="text-success mb-3"><i class="fas fa-tractor me-2"></i>ખેડૂત માહિતી</h6>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">જમીનનો જથ્થો (એકરમાં)</label>
+                                <input type="number" name="land_size" class="form-control" step="0.01" value="{{ user.farmer_profile.land_size }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">મુખ્ય પાક</label>
+                                <input type="text" name="primary_crops" class="form-control" value="{{ user.farmer_profile.primary_crops }}" placeholder="દા.ત. ઘઉં, ડાંગર, કપાસ">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">આધાર નંબર</label>
+                                <input type="text" name="aadhar_number" class="form-control" value="{{ user.farmer_profile.aadhar_number }}" maxlength="12">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">બેંક ખાતા નંબર</label>
+                                <input type="text" name="bank_account" class="form-control" value="{{ user.farmer_profile.bank_account }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">IFSC કોડ</label>
+                                <input type="text" name="ifsc_code" class="form-control" value="{{ user.farmer_profile.ifsc_code }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">સ્ટેટસ</label>
+                                <div>
+                                    {% if user.farmer_profile.is_verified %}
+                                        <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>વેરિફાઇડ</span>
+                                    {% else %}
+                                        <span class="badge bg-warning"><i class="fas fa-clock me-1"></i>વેરિફિકેશન પેન્ડિંગ</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- ખરીદદાર માટે ખાસ માહિતી -->
+                        {% if not user.is_farmer and buyer_form %}
+                        <hr>
+                        <h6 class="text-success mb-3"><i class="fas fa-store me-2"></i>ખરીદદાર માહિતી</h6>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">કંપનીનું નામ</label>
+                                <input type="text" name="company_name" class="form-control" value="{{ user.buyer_profile.company_name }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">GST નંબર</label>
+                                <input type="text" name="gst_number" class="form-control" value="{{ user.buyer_profile.gst_number }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">લાઇસન્સ નંબર</label>
+                                <input type="text" name="license_number" class="form-control" value="{{ user.buyer_profile.license_number }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">સ્ટેટસ</label>
+                                <div>
+                                    {% if user.buyer_profile.is_verified %}
+                                        <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>વેરિફાઇડ</span>
+                                    {% else %}
+                                        <span class="badge bg-warning"><i class="fas fa-clock me-1"></i>વેરિફિકેશન પેન્ડિંગ</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <hr>
+
+                        <!-- સબમિટ બટન -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-2"></i>ફેરફારો સાચવો
+                            </button>
+                            <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-key me-2"></i>પાસવર્ડ બદલો
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- એકાઉન્ટ સેટિંગ્સ -->
+            <div class="card shadow mt-3">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0 text-dark"><i class="fas fa-exclamation-triangle me-2"></i>એકાઉન્ટ સેટિંગ્સ</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <button class="btn btn-outline-danger w-100" onclick="logoutDevice()">
+                                <i class="fas fa-sign-out-alt me-2"></i>બધા ઉપકરણોમાંથી લોગઆઉટ
+                            </button>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <button class="btn btn-outline-danger w-100" onclick="deleteAccount()">
+                                <i class="fas fa-trash me-2"></i>એકાઉન્ટ ડિલીટ કરો
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .divider {
+        width: 100px;
+        height: 3px;
+        margin: 20px auto;
+    }
+    .card {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .card-header {
+        background: linear-gradient(135deg, #1b5e20 0%, #4caf50 100%);
+    }
+    .card-header.bg-warning {
+        background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+    }
+    .form-control:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+    }
+    .badge {
+        font-size: 0.9em;
+        padding: 8px 15px;
+    }
+</style>
+
+<script>
+    // ફોર્મ વેલિડેશન
+    document.getElementById('profileForm')?.addEventListener('submit', function(e) {
+        if (!confirm('શું તમે ફેરફારો સાચવવા માંગો છો?')) {
+            e.preventDefault();
+        }
+    });
+
+    // બધા ઉપકરણોમાંથી લોગઆઉટ
+    function logoutDevice() {
+        if (confirm('શું તમે બધા ઉપકરણોમાંથી લોગઆઉટ કરવા માંગો છો?')) {
+            window.location.href = "{% url 'accounts:logout_all' %}";
+        }
+    }
+
+    // એકાઉન્ટ ડિલીટ
+    function deleteAccount() {
+        if (confirm('ચેતવણી: એકાઉન્ટ ડિલીટ કર્યા પછી બધી માહિતી કાયમી ધોરણે ખતમ થઈ જશે. શું તમે ખરેખર એકાઉન્ટ ડિલીટ કરવા માંગો છો?')) {
+            if (confirm('શું તમે 100% ખાતરી છો?')) {
+                window.location.href = "{% url 'accounts:delete_account' %}";
+            }
+        }
+    }
+</script>
+{% endblock %}

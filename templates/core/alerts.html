@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}એલર્ટ્સ - કિસાનમિત્ર{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- હેડર સેક્શન -->
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1 class="display-4 text-success mb-3">
+                <i class="fas fa-exclamation-triangle me-2"></i>એલર્ટ્સ અને સૂચનાઓ
+            </h1>
+            <p class="lead text-muted">હવામાન, બજાર અને સરકારી યોજનાઓની તાજી માહિતી</p>
+            <div class="divider bg-success mx-auto" style="width: 100px; height: 3px; margin: 20px auto;"></div>
+        </div>
+    </div>
+
+    <!-- એલર્ટ ફિલ્ટર બટન્સ -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="btn-group w-100" role="group">
+                <button type="button" class="btn btn-outline-success active" onclick="filterAlerts('all')" id="filterAll">
+                    <i class="fas fa-bell me-2"></i>બધા એલર્ટ્સ
+                </button>
+                <button type="button" class="btn btn-outline-warning" onclick="filterAlerts('weather')" id="filterWeather">
+                    <i class="fas fa-cloud-sun-rain me-2"></i>હવામાન
+                </button>
+                <button type="button" class="btn btn-outline-info" onclick="filterAlerts('market')" id="filterMarket">
+                    <i class="fas fa-chart-line me-2"></i>બજાર
+                </button>
+                <button type="button" class="btn btn-outline-primary" onclick="filterAlerts('government')" id="filterGov">
+                    <i class="fas fa-gov me-2"></i>સરકારી યોજનાઓ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- એલર્ટ્સ લિસ્ટ -->
+    <div class="row">
+        <div class="col-12">
+            {% if alerts %}
+                {% for alert in alerts %}
+                <div class="alert-card mb-3" data-type="{{ alert.type }}">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-1 text-center">
+                                    {% if alert.type == 'weather' %}
+                                        <i class="fas fa-cloud-sun-rain fa-3x text-warning"></i>
+                                    {% elif alert.type == 'market' %}
+                                        <i class="fas fa-chart-line fa-3x text-info"></i>
+                                    {% elif alert.type == 'government' %}
+                                        <i class="fas fa-landmark fa-3x text-primary"></i>
+                                    {% else %}
+                                        <i class="fas fa-bell fa-3x text-success"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-11">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <h4 class="text-success mb-2">{{ alert.title }}</h4>
+                                        <small class="text-muted">{{ alert.created_at|date:"d/m/Y H:i" }}</small>
+                                    </div>
+                                    <p class="mb-2">{{ alert.message }}</p>
+
+                                    {% if alert.type == 'weather' %}
+                                        <div class="weather-details mt-2">
+                                            <span class="badge bg-warning text-dark me-2">
+                                                <i class="fas fa-temperature-high me-1"></i>તાપમાન: 28°C
+                                            </span>
+                                            <span class="badge bg-info text-dark me-2">
+                                                <i class="fas fa-wind me-1"></i>પવન: 15 km/h
+                                            </span>
+                                            <span class="badge bg-primary">
+                                                <i class="fas fa-tint me-1"></i>વરસાદ: 40%
+                                            </span>
+                                        </div>
+                                    {% endif %}
+
+                                    {% if alert.type == 'market' %}
+                                        <div class="market-details mt-2">
+                                            <span class="badge bg-success me-2">ઘઉં: ₹2500/ક્વિન્ટલ</span>
+                                            <span class="badge bg-success me-2">ડાંગર: ₹2200/ક્વિન્ટલ</span>
+                                            <span class="badge bg-success">કપાસ: ₹6500/ક્વિન્ટલ</span>
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="mt-3">
+                                        <a href="#" class="btn btn-sm btn-outline-success" onclick="showDetails('{{ alert.id }}')">
+                                            <i class="fas fa-info-circle me-1"></i>વધુ વાંચો
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- કોઈ એલર્ટ ન હોય તો -->
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-bell-slash fa-5x text-muted"></i>
+                    </div>
+                    <h4 class="text-muted mb-3">હાલમાં કોઈ એલર્ટ નથી</h4>
+                    <p>નવા એલર્ટ્સ આવતાની સાથે અહીં દેખાશે</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- સબ્સ્ક્રાઇબ સેક્શન -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-success text-white">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h4 class="mb-2">
+                                <i class="fas fa-bell me-2"></i>એલર્ટ્સ મેળવો
+                            </h4>
+                            <p class="mb-md-0">નવા એલર્ટ્સ સીધા તમારા ફોન પર મેળવો</p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <button class="btn btn-light" onclick="subscribeAlerts()">
+                                <i class="fab fa-whatsapp me-2"></i>વોટ્સએપ પર સબ્સ્ક્રાઇબ કરો
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- છેલ્લા એલર્ટ્સ ટેબલ -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>છેલ્લા 30 દિવસના એલર્ટ્સ</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>તારીખ</th>
+                                    <th>પ્રકાર</th>
+                                    <th>શીર્ષક</th>
+                                    <th>સ્ટેટસ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for alert in alerts|slice:":5" %}
+                                <tr>
+                                    <td>{{ alert.created_at|date:"d/m/Y" }}</td>
+                                    <td>
+                                        {% if alert.type == 'weather' %}
+                                            <span class="badge bg-warning text-dark">હવામાન</span>
+                                        {% elif alert.type == 'market' %}
+                                            <span class="badge bg-info">બજાર</span>
+                                        {% elif alert.type == 'government' %}
+                                            <span class="badge bg-primary">સરકારી</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ alert.title }}</td>
+                                    <td><span class="badge bg-success">સક્રિય</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .divider {
+        width: 100px;
+        height: 3px;
+        margin: 20px auto;
+    }
+    .alert-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .alert-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2) !important;
+    }
+    .btn-group .btn {
+        border-radius: 0;
+        padding: 12px;
+    }
+    .btn-group .btn:first-child {
+        border-top-left-radius: 25px;
+        border-bottom-left-radius: 25px;
+    }
+    .btn-group .btn:last-child {
+        border-top-right-radius: 25px;
+        border-bottom-right-radius: 25px;
+    }
+    .btn-group .btn.active {
+        background: linear-gradient(135deg, #1b5e20 0%, #4caf50 100%);
+        color: white;
+        border-color: #4caf50;
+    }
+    .badge {
+        padding: 8px 12px;
+        font-size: 0.9em;
+    }
+</style>
+
+<script>
+    // એલર્ટ ફિલ્ટર કરવાનું ફંક્શન
+    function filterAlerts(type) {
+        const alerts = document.querySelectorAll('.alert-card');
+
+        // બટન એક્ટિવ ક્લાસ અપડેટ કરો
+        document.querySelectorAll('.btn-group .btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        if (type === 'all') {
+            document.getElementById('filterAll').classList.add('active');
+        } else if (type === 'weather') {
+            document.getElementById('filterWeather').classList.add('active');
+        } else if (type === 'market') {
+            document.getElementById('filterMarket').classList.add('active');
+        } else if (type === 'government') {
+            document.getElementById('filterGov').classList.add('active');
+        }
+
+        // એલર્ટ ફિલ્ટર કરો
+        alerts.forEach(alert => {
+            if (type === 'all') {
+                alert.style.display = 'block';
+            } else {
+                if (alert.dataset.type === type) {
+                    alert.style.display = 'block';
+                } else {
+                    alert.style.display = 'none';
+                }
+            }
+        });
+    }
+
+    // એલર્ટ ડિટેલ બતાવો
+    function showDetails(alertId) {
+        // મોડલ બનાવો અને ડિટેલ બતાવો
+        alert('એલર્ટ વિગતો ટૂંક સમયમાં ઉપલબ્ધ થશે');
+    }
+
+    // વોટ્સએપ પર સબ્સ્ક્રાઇબ કરો
+    function subscribeAlerts() {
+        // વોટ્સએપ લિંક ખોલો
+        const phoneNumber = '919737356415'; // તમારો નંબર અહીં લખો
+        const message = 'હું કિસાનમિત્ર એલર્ટ્સ મેળવવા માંગુ છું';
+        const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+        window.open(url, '_blank');
+    }
+
+    // પેજ લોડ થાય એટલે બધા એલર્ટ બતાવો
+    document.addEventListener('DOMContentLoaded', function() {
+        filterAlerts('all');
+
+        // એનિમેશન માટે
+        const alerts = document.querySelectorAll('.alert-card');
+        alerts.forEach((alert, index) => {
+            setTimeout(() => {
+                alert.style.opacity = '1';
+            }, index * 100);
+        });
+    });
+</script>
+{% endblock %}

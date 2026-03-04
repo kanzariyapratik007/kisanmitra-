@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}QR સ્કેનર - એડમિન{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-qrcode me-2"></i>QR સ્કેનર (ફક્ત એડમિન)
+                    </h4>
+                </div>
+                <div class="card-body">
+
+                    <!-- એડમિન વોર્નિંગ -->
+                    <div class="alert alert-warning">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        <strong>એડમિન એક્સેસ:</strong> આ પેજ ફક્ત એડમિન માટે છે. અહીં તમે લોટના QR કોડ સ્કેન કરીને જથ્થો અને ગુણવત્તા અપડેટ કરી શકો છો.
+                    </div>
+
+                    <!-- QR સ્કેનર વિડિઓ કન્ટેનર -->
+                    <div class="scanner-container position-relative mb-3">
+                        <video id="video" class="w-100 border rounded" autoplay playsinline></video>
+                        <canvas id="canvas" class="d-none"></canvas>
+
+                        <!-- સ્કેનિંગ ઓવરલે -->
+                        <div class="scan-region-highlight position-absolute"
+                             style="top: 25%; left: 25%; width: 50%; height: 50%; border: 2px solid #28a745; border-radius: 10px; box-shadow: 0 0 0 4000px rgba(0,0,0,0.3); pointer-events: none;">
+                        </div>
+                    </div>
+
+                    <!-- કંટ્રોલ બટન્સ -->
+                    <div class="mb-3 text-center">
+                        <button id="startBtn" class="btn btn-success">
+                            <i class="fas fa-camera me-2"></i>કેમેરા શરૂ કરો
+                        </button>
+                        <button id="stopBtn" class="btn btn-danger" disabled>
+                            <i class="fas fa-stop me-2"></i>બંધ કરો
+                        </button>
+                    </div>
+
+                    <!-- ફાઇલ અપલોડ વિકલ્પ -->
+                    <div class="mb-3 text-center">
+                        <label for="fileInput" class="btn btn-outline-success">
+                            <i class="fas fa-upload me-2"></i>QR ઇમેજ અપલોડ કરો
+                        </label>
+                        <input type="file" id="fileInput" accept="image/*" class="d-none">
+                    </div>
+
+                    <!-- પરિણામ -->
+                    <div id="result" class="alert alert-info mt-3">
+                        <strong>પરિણામ:</strong> <span id="resultText">QR કોડ સ્કેન કરવા માટે રાહ જુઓ...</span>
+                    </div>
+
+                    <!-- સ્કેન થયેલ લોટની વિગતો અને અપડેટ ફોર્મ -->
+                    <div id="lotDetails" class="mt-4" style="display: none;">
+                        <h5 class="text-success">લોટ વિગતો અપડેટ કરો</h5>
+                        <div class="card">
+                            <div class="card-body" id="lotInfo">
+                                <!-- લોટ વિગતો અને ફોર્મ અહીં બતાવશે -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- jsQR લાઇબ્રેરી -->
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+<script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const fileInput = document.getElementById('fileInput');
+    const resultText = document.getElementById('resultText');
+    const lotDetails = document.getElementById('lotDetails');
+    const lotInfo = document.getElementById('lotInfo');
+
+    let scanning = false;
+    let stream = null;
+    let animationId = null;
+
+    // કેમેરા શરૂ કરો
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'environment' }  // પાછળનો કેમેરા
+            });
+            video.srcObject = stream;
+            scanning = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            scanFrame();
+        } catch (error) {
+            alert('કેમેરા ઍક્સેસ કરવામાં ભૂલ: ' + error.message);
+        }
+    }
+
+    // કેમેરા બંધ કરો
+    function stopCamera() {
+        scanning = false;
+        if (animationId) {
+            cancelAnimationFrame(animationId);
+        }
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            video.srcObject = null;
+        }
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+    }
+
+    // ફ્રેમ સ્કેન કરો
+    function scanFrame() {
+        if (!scanning) return;
+
+        if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                inversionAttempts: "dontInvert"
+            });
+
+            if (code) {
+                // QR કોડ મળ્યો!
+                resultText.innerHTML = `<strong class="text-success">${code.data}</strong>`;
+
+                // QR કોડમાં લોટ ID છે કે કેમ ચેક કરો
+                const lotMatch = code.data.match(/LOT[A-Z0-9]+/);
+                if (lotMatch) {
+                    const lotId = lotMatch[0];
+                    // લોટની વિગતો મેળવો
+                    fetchLotDetails(lotId);
+                }
+
+                // થોડી વાર માટે સ્કેનિંગ બંધ કરો
+                stopCamera();
+                return;
+            }
+        }
+
+        animationId = requestAnimationFrame(scanFrame);
+    }
+
+    // ઇમેજમાંથી QR સ્કેન કરો
+    function scanImage(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+                if (code) {
+                    resultText.innerHTML = `<strong class="text-success">${code.data}</strong>`;
+
+                    const lotMatch = code.data.match(/LOT[A-Z0-9]+/);
+                    if (lotMatch) {
+                        fetchLotDetails(lotMatch[0]);
+                    }
+                } else {
+                    resultText.innerHTML = '<span class="text-danger">કોઈ QR કોડ મળ્યો નથી</span>';
+                }
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // લોટની વિગતો મેળવો
+    function fetchLotDetails(lotId) {
+        fetch(`/enam/api/lot-details/${lotId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showUpdateForm(data.lot);
+                } else {
+                    alert('લોટ મળ્યો નથી');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('લોટ વિગતો મેળવવામાં ભૂલ');
+            });
+    }
+
+    // લોટ અપડેટ ફોર્મ બતાવો - જથ્થો અને ગુણવત્તા અપડેટ કરવા માટે
+    function showUpdateForm(lot) {
+        lotDetails.style.display = 'block';
+
+        lotInfo.innerHTML = `
+            <form method="post" action="/enam/admin/update-lot/${lot.id}/">
+                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <label>લોટ ID</label>
+                        <input type="text" class="form-control" value="${lot.lot_id}" readonly>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>પાક</label>
+                        <input type="text" class="form-control" value="${lot.commodity}" readonly>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <label>ખેડૂત</label>
+                        <input type="text" class="form-control" value="${lot.farmer_name}" readonly>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>સ્ટેટસ</label>
+                        <select name="status" class="form-control">
+                            <option value="pending" ${lot.status === 'pending' ? 'selected' : ''}>પેન્ડિંગ</option>
+                            <option value="verified" ${lot.status === 'verified' ? 'selected' : ''}>સક્રિય</option>
+                            <option value="rejected" ${lot.status === 'rejected' ? 'selected' : ''}>રિજેક્ટ</option>
+                            <option value="sold" ${lot.status === 'sold' ? 'selected' : ''}>વેચાયેલ</option>
+                            <option value="expired" ${lot.status === 'expired' ? 'selected' : ''}>એક્સપાયર</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h6 class="text-success mt-3">📦 જથ્થો અપડેટ કરો</h6>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <label>જથ્થો (ક્વિન્ટલ)</label>
+                        <input type="number" name="quantity" class="form-control"
+                               step="0.01" min="0" value="${lot.quantity}">
+                        <small class="text-muted">હાલનો જથ્થો: ${lot.original_quantity} ક્વિન્ટલ</small>
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>એકમ</label>
+                        <input type="text" name="unit" class="form-control" value="${lot.unit}">
+                    </div>
+                </div>
+
+                <h6 class="text-success mt-3">📊 ગુણવત્તા પરિમાણો</h6>
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <label>ભેજ (%)</label>
+                        <input type="number" name="moisture" class="form-control"
+                               step="0.01" min="0" max="100" value="${lot.moisture || ''}">
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>વિદેશી પદાર્થ (%)</label>
+                        <input type="number" name="foreign_matter" class="form-control"
+                               step="0.01" min="0" max="100" value="${lot.foreign_matter || ''}">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-2">
+                        <label>બગડેલા દાણા (%)</label>
+                        <input type="number" name="damaged_grains" class="form-control"
+                               step="0.01" min="0" max="100" value="${lot.damaged_grains || ''}">
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>ઘાત લાગેલા દાણા (%)</label>
+                        <input type="number" name="weevilled_grains" class="form-control"
+                               step="0.01" min="0" max="100" value="${lot.weevilled_grains || ''}">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 mb-2">
+                        <label>ગ્રેડ</label>
+                        <input type="text" name="grade" class="form-control"
+                               value="${lot.grade || ''}" placeholder="દા.ત. A, B, C">
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-6 mb-2">
+                        <label>બેઝ પ્રાઇસ (₹/ક્વિન્ટલ)</label>
+                        <input type="number" name="base_price" class="form-control"
+                               step="0.01" min="0" value="${lot.base_price}">
+                    </div>
+                    <div class="col-md-6 mb-2">
+                        <label>અપેક્ષિત ભાવ (₹/ક્વિન્ટલ)</label>
+                        <input type="number" name="expected_price" class="form-control"
+                               step="0.01" min="0" value="${lot.expected_price || ''}">
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label>એડમિન નોંધ</label>
+                    <textarea name="admin_note" class="form-control" rows="2"
+                              placeholder="અપડેટ વિશે નોંધ...">${lot.admin_note || ''}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 mt-3">
+                    <i class="fas fa-save me-2"></i>જથ્થો અને ગુણવત્તા અપડેટ કરો
+                </button>
+            </form>
+        `;
+    }
+
+    // ઇવેન્ટ લિસનર્સ
+    startBtn.addEventListener('click', startCamera);
+    stopBtn.addEventListener('click', stopCamera);
+    fileInput.addEventListener('change', function(e) {
+        if (e.target.files.length > 0) {
+            scanImage(e.target.files[0]);
+        }
+    });
+
+    // પેજ છોડતી વખતે કેમેરા બંધ કરો
+    window.addEventListener('beforeunload', function() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+    });
+</script>
+
+<style>
+    .scanner-container {
+        position: relative;
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+        background: #000;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .scan-region-highlight {
+        position: absolute;
+        top: 25%;
+        left: 25%;
+        width: 50%;
+        height: 50%;
+        border: 2px solid #28a745;
+        border-radius: 10px;
+        box-shadow: 0 0 0 4000px rgba(0,0,0,0.3);
+        animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+        0% { border-color: #28a745; }
+        50% { border-color: #ffc107; }
+        100% { border-color: #28a745; }
+    }
+    video {
+        width: 100%;
+        height: auto;
+        transform: scaleX(-1);
+    }
+    .form-control:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+    }
+</style>
+{% endblock %}

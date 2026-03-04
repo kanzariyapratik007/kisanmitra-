@@ -1,0 +1,356 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}સંપર્ક કરો - કિસાનમિત્ર{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- હેડર સેક્શન -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4 text-success mb-3">
+                <i class="fas fa-envelope me-2"></i>સંપર્ક કરો
+            </h1>
+            <p class="lead text-muted">અમે તમારી વાત સાંભળવા માગીએ છીએ</p>
+            <div class="divider bg-success mx-auto" style="width: 100px; height: 3px; margin: 20px auto;"></div>
+        </div>
+    </div>
+
+    <!-- સંપર્ક માહિતી અને ફોર્મ -->
+    <div class="row">
+        <!-- સંપર્ક માહિતી કાર્ડ્સ -->
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-map-marker-alt fa-3x text-success"></i>
+                    </div>
+                    <h4 class="text-success mb-3">અમારું સરનામું</h4>
+                    <p class="mb-0">
+                        <strong>કિસાનમિત્ર હેડ ઓફિસ</strong><br>
+                        123, ગુજરાત ઇન્ફોસિટી<br>
+                        ગાંધીનગર - 382010<br>
+                        ગુજરાત, ભારત
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-phone-alt fa-3x text-success"></i>
+                    </div>
+                    <h4 class="text-success mb-3">ફોન નંબર</h4>
+                    <p class="mb-0">
+                        <strong>ઓફિસ:</strong> +91 9737356415<br>
+                        <strong>હેલ્પલાઇન:</strong> +91 9737356415<br>
+                        <strong>ટોલ ફ્રી:</strong> 1800-123-4567
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-envelope fa-3x text-success"></i>
+                    </div>
+                    <h4 class="text-success mb-3">ઈમેલ</h4>
+                    <p class="mb-0">
+                        <strong>માહિતી:</strong> info@kisanmitra.com<br>
+                        <strong>સપોર્ટ:</strong> support@kisanmitra.com<br>
+                        <strong>બિઝનેસ:</strong> business@kisanmitra.com
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- સંપર્ક ફોર્મ અને મેપ -->
+    <div class="row mt-4">
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow">
+                <div class="card-body p-4">
+                    <h3 class="text-success mb-4">
+                        <i class="fas fa-paper-plane me-2"></i>અમને સંદેશ મોકલો
+                    </h3>
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" id="contactForm">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="name" class="form-label">
+                                    <i class="fas fa-user me-2"></i>તમારું નામ <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="name" name="name" required
+                                       placeholder="તમારું પૂરું નામ લખો">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">
+                                    <i class="fas fa-envelope me-2"></i>ઈમેલ <span class="text-danger">*</span>
+                                </label>
+                                <input type="email" class="form-control" id="email" name="email" required
+                                       placeholder="તમારો ઈમેલ લખો">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">
+                                    <i class="fas fa-phone me-2"></i>ફોન નંબર
+                                </label>
+                                <input type="tel" class="form-control" id="phone" name="phone"
+                                       placeholder="તમારો ફોન નંબર લખો">
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="subject" class="form-label">
+                                    <i class="fas fa-tag me-2"></i>વિષય <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-control" id="subject" name="subject" required>
+                                    <option value="">-- વિષય પસંદ કરો --</option>
+                                    <option value="general">સામાન્ય પૂછપરછ</option>
+                                    <option value="support">ટેકનિકલ સપોર્ટ</option>
+                                    <option value="feedback">પ્રતિસાદ</option>
+                                    <option value="business">બિઝનેસ પૂછપરછ</option>
+                                    <option value="complaint">ફરિયાદ</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="message" class="form-label">
+                                <i class="fas fa-comment me-2"></i>સંદેશ <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control" id="message" name="message" rows="5" required
+                                      placeholder="તમારો સંદેશ અહીં લખો..."></textarea>
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="newsletter" name="newsletter">
+                            <label class="form-check-label" for="newsletter">
+                                મને નવીનતમ અપડેટ્સ ઈમેલ દ્વારા મોકલો
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-paper-plane me-2"></i>સંદેશ મોકલો
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow">
+                <div class="card-body p-0">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3665.523612982574!2d72.6363775!3d23.2336568!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395c2b933477ba5f%3A0x8d2e1e5c5c5c5c5c!2sGujarat%20International%20Finance%20Tec-City%2C%20Gujarat!5e0!3m2!1sen!2sin!4v1620000000000!5m2!1sen!2sin"
+                            width="100%"
+                            height="450"
+                            style="border:0; border-radius: 8px;"
+                            allowfullscreen=""
+                            loading="lazy">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- વોટ્સએપ અને ચેટ સપોર્ટ -->
+    <div class="row mt-4">
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm bg-success text-white">
+                <div class="card-body p-4 text-center">
+                    <i class="fab fa-whatsapp fa-3x mb-3"></i>
+                    <h4>વોટ્સએપ પર સંપર્ક કરો</h4>
+                    <p class="mb-3">તાત્કાલિક મદદ માટે અમારી વોટ્સએપ હેલ્પલાઇનનો ઉપયોગ કરો</p>
+                    <a href="https://wa.me/919737356415" class="btn btn-light" target="_blank">
+                        <i class="fab fa-whatsapp me-2"></i>વોટ્સએપ પર ચેટ કરો
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm bg-info text-white">
+                <div class="card-body p-4 text-center">
+                    <i class="fas fa-comments fa-3x mb-3"></i>
+                    <h4>લાઇવ ચેટ</h4>
+                    <p class="mb-3">અમારા સપોર્ટ ટીમ સાથે લાઇવ ચેટ કરો (સવારે 9 થી સાંજે 6)</p>
+                    <button class="btn btn-light" onclick="alert('આ સુવિધા ટૂંક સમયમાં શરૂ થશે!')">
+                        <i class="fas fa-comments me-2"></i>લાઇવ ચેટ શરૂ કરો
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQ અને સપોર્ટ કલાકો -->
+    <div class="row mt-4">
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow">
+                <div class="card-body p-4">
+                    <h3 class="text-success mb-4">
+                        <i class="fas fa-question-circle me-2"></i>વારંવાર પૂછાતા પ્રશ્નો
+                    </h3>
+
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                    કેટલો સમયમાં જવાબ મળશે?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    અમે 24 કલાકની અંદર તમારા સંદેશનો જવાબ આપવાનો પ્રયત્ન કરીએ છીએ. અઠવાડિયાના અંતે થોડો સમય લાગી શકે છે.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                    શું હું ગુજરાતીમાં વાત કરી શકું?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    હા, અમારી સપોર્ટ ટીમ ગુજરાતી, હિન્દી અને અંગ્રેજીમાં વાતચીત કરી શકે છે.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                    ટેકનિકલ સમસ્યા માટે કોનો સંપર્ક કરવો?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    ટેકનિકલ સમસ્યા માટે support@kisanmitra.com પર ઈમેલ કરો અથવા 1800-123-4567 પર ફોન કરો.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow">
+                <div class="card-body p-4">
+                    <h3 class="text-success mb-4">
+                        <i class="fas fa-clock me-2"></i>કાર્યકારી સમય
+                    </h3>
+
+                    <div class="table-responsive">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>સોમવાર - શુક્રવાર</strong></td>
+                                <td>:</td>
+                                <td>સવારે 9:00 - સાંજે 6:00</td>
+                            </tr>
+                            <tr>
+                                <td><strong>શનિવાર</strong></td>
+                                <td>:</td>
+                                <td>સવારે 9:00 - સાંજે 2:00</td>
+                            </tr>
+                            <tr>
+                                <td><strong>રવિવાર</strong></td>
+                                <td>:</td>
+                                <td>બંધ</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <h4 class="text-success mt-4 mb-3">સામાજિક માધ્યમો</h4>
+                    <div class="social-links">
+                        <a href="#" class="btn btn-outline-success me-2 mb-2">
+                            <i class="fab fa-facebook-f"></i> ફેસબુક
+                        </a>
+                        <a href="#" class="btn btn-outline-success me-2 mb-2">
+                            <i class="fab fa-twitter"></i> ટ્વિટર
+                        </a>
+                        <a href="#" class="btn btn-outline-success me-2 mb-2">
+                            <i class="fab fa-instagram"></i> ઇન્સ્ટાગ્રામ
+                        </a>
+                        <a href="#" class="btn btn-outline-success mb-2">
+                            <i class="fab fa-youtube"></i> યુટ્યુબ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .divider {
+        width: 100px;
+        height: 3px;
+        margin: 20px auto;
+    }
+    .card {
+        transition: transform 0.3s;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+    }
+    .form-control:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+    }
+    .btn-success {
+        background: linear-gradient(135deg, #1b5e20 0%, #4caf50 100%);
+        border: none;
+        padding: 12px;
+    }
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,100,0,0.3);
+    }
+    .accordion-button:not(.collapsed) {
+        background-color: #e8f5e9;
+        color: #1b5e20;
+    }
+    .social-links .btn {
+        border-radius: 25px;
+        padding: 8px 20px;
+    }
+</style>
+
+<script>
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+        var name = document.getElementById('name').value;
+        var email = document.getElementById('email').value;
+        var subject = document.getElementById('subject').value;
+        var message = document.getElementById('message').value;
+
+        if (!name || !email || !subject || !message) {
+            e.preventDefault();
+            alert('કૃપા કરીને બધા જરૂરી ફીલ્ડ ભરો');
+            return;
+        }
+
+        if (!confirm('શું તમે આ સંદેશ મોકલવા માંગો છો?')) {
+            e.preventDefault();
+        }
+    });
+</script>
+{% endblock %}

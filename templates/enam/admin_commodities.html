@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}પાક મેનેજમેન્ટ - એડમિન{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="text-success">
+                <i class="fas fa-database me-2"></i>પાક મેનેજમેન્ટ (એડમિન)
+            </h1>
+            <p class="text-muted">ફક્ત એડમિન જ પાક ઉમેરી/બદલી/દૂર કરી શકે છે</p>
+        </div>
+    </div>
+
+    <!-- મેસેજ -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- નવો પાક ઉમેરવાનું ફોર્મ -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>નવો પાક ઉમેરો</h5>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label>નામ (ગુજરાતી) <span class="text-danger">*</span></label>
+                        <input type="text" name="name_gu" class="form-control" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label>નામ (હિન્દી)</label>
+                        <input type="text" name="name_hi" class="form-control">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label>નામ (અંગ્રેજી) <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label>કેટેગરી <span class="text-danger">*</span></label>
+                        <select name="category" class="form-control" required>
+                            <option value="">-- પસંદ કરો --</option>
+                            <option value="cereals">અનાજ</option>
+                            <option value="pulses">કઠોળ</option>
+                            <option value="vegetables">શાકભાજી</option>
+                            <option value="fruits">ફળો</option>
+                            <option value="others">અન્ય</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save me-2"></i>પાક ઉમેરો
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- એડિટ પાક ફોર્મ (જ્યારે એડિટ ક્લિક થાય ત્યારે દેખાય) -->
+    {% if edit_commodity %}
+    <div class="card shadow mb-4 border-warning">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0"><i class="fas fa-edit me-2"></i>પાક એડિટ કરો</h5>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit">
+                <input type="hidden" name="commodity_id" value="{{ edit_commodity.id }}">
+
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label>નામ (ગુજરાતી) <span class="text-danger">*</span></label>
+                        <input type="text" name="name_gu" class="form-control"
+                               value="{{ edit_commodity.name_gu|default:'' }}" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label>નામ (હિન્દી)</label>
+                        <input type="text" name="name_hi" class="form-control"
+                               value="{{ edit_commodity.name_hi|default:'' }}">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label>નામ (અંગ્રેજી) <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="form-control"
+                               value="{{ edit_commodity.name }}" required>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label>કેટેગરી <span class="text-danger">*</span></label>
+                        <select name="category" class="form-control" required>
+                            <option value="">-- પસંદ કરો --</option>
+                            <option value="cereals" {% if edit_commodity.category == 'cereals' %}selected{% endif %}>અનાજ</option>
+                            <option value="pulses" {% if edit_commodity.category == 'pulses' %}selected{% endif %}>કઠોળ</option>
+                            <option value="vegetables" {% if edit_commodity.category == 'vegetables' %}selected{% endif %}>શાકભાજી</option>
+                            <option value="fruits" {% if edit_commodity.category == 'fruits' %}selected{% endif %}>ફળો</option>
+                            <option value="others" {% if edit_commodity.category == 'others' %}selected{% endif %}>અન્ય</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-save me-2"></i>ફેરફારો સાચવો
+                    </button>
+                    <a href="{% url 'enam:admin_commodities' %}" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>રદ કરો
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- પાકની યાદી -->
+    <div class="card shadow">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>પાકની યાદી</h5>
+        </div>
+        <div class="card-body">
+            {% if commodities %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>ગુજરાતી</th>
+                            <th>હિન્દી</th>
+                            <th>અંગ્રેજી</th>
+                            <th>કેટેગરી</th>
+                            <th>એક્શન</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for commodity in commodities %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ commodity.name_gu|default:"—" }}</td>
+                            <td>{{ commodity.name_hi|default:"—" }}</td>
+                            <td>{{ commodity.name }}</td>
+                            <td>
+                                {% if commodity.category == 'cereals' %}
+                                    <span class="badge bg-info">અનાજ</span>
+                                {% elif commodity.category == 'pulses' %}
+                                    <span class="badge bg-success">કઠોળ</span>
+                                {% elif commodity.category == 'vegetables' %}
+                                    <span class="badge bg-warning text-dark">શાકભાજી</span>
+                                {% elif commodity.category == 'fruits' %}
+                                    <span class="badge bg-danger">ફળો</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">અન્ય</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="?edit={{ commodity.id }}" class="btn btn-warning" title="એડિટ">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-danger" title="ડિલીટ"
+                                            onclick="deleteCommodity({{ commodity.id }}, '{{ commodity.name }}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-seedling fa-4x text-muted mb-3"></i>
+                <h5 class="text-muted">હજી સુધી કોઈ પાક ઉમેરાયો નથી</h5>
+                <p>ઉપરના ફોર્મથી નવો પાક ઉમેરો</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ડિલીટ કન્ફર્મેશન માટે હિડન ફોર્મ -->
+<form id="deleteForm" method="post" style="display: none;">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="delete">
+    <input type="hidden" name="commodity_id" id="delete_commodity_id">
+</form>
+
+<style>
+    .card {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    .card-header {
+        background: linear-gradient(135deg, #1b5e20 0%, #4caf50 100%);
+    }
+    .card-header.bg-warning {
+        background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+    }
+    .table td, .table th {
+        vertical-align: middle;
+    }
+    .btn-group .btn {
+        margin-right: 2px;
+    }
+    .badge {
+        padding: 5px 10px;
+    }
+</style>
+
+<script>
+// ડિલીટ કન્ફર્મેશન
+function deleteCommodity(id, name) {
+    if (confirm(`શું તમે ખરેખર "${name}" પાક દૂર કરવા માંગો છો?`)) {
+        document.getElementById('delete_commodity_id').value = id;
+        document.getElementById('deleteForm').submit();
+    }
+}
+
+// પેજ લોડ થાય એટલે મેસેજ ઓટો-હાઇડ થાય
+setTimeout(function() {
+    document.querySelectorAll('.alert').forEach(function(alert) {
+        alert.style.transition = 'opacity 1s';
+        alert.style.opacity = '0';
+        setTimeout(function() {
+            alert.remove();
+        }, 1000);
+    });
+}, 3000);
+</script>
+{% endblock %}
